@@ -1,0 +1,88 @@
+import {chromium} from "playwright";
+import {strict as assert} from "node:assert";
+import {once} from "node:events";
+import {mkdir} from "node:fs/promises";
+import {makeServer} from "../src/server.js";
+import {projects,people} from "../src/catalog.js";
+
+await mkdir("test-results",{recursive:true});
+const server=makeServer(":memory:").listen(0,"127.0.0.1");
+await once(server,"listening");
+const base="http://127.0.0.1:"+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+try{
+  const p=await browser.newPage({reducedMotion:"reduce"});
+  const errors=[];
+  p.setDefaultTimeout(5000);
+  p.on("pageerror",err=>errors.push(err.message));
+  p.on("console",msg=>{if(msg.type()==="error")errors.push(msg.text());});
+  const open=async path=>{
+    const response=await p.goto(base+path);
+    assert.equal(response.status(),200);
+    await p.evaluate(()=>document.fonts.ready);
+  };
+  const checks=["/?feature=music","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
+  for(const width of [1488,390,320,768,1024,1366]){
+    await p.setViewportSize({width,height:width===1488?1058:844});
+    for(const [i,path] of checks.entries()){
+      await open(path);
+      const bounds=await p.evaluate(()=>({
+        width:document.documentElement.scrollWidth,
+        broken:[...document.images].some(im=>im.complete&&im.naturalWidth===0),
+        hero:document.querySelector(".hero h1")?.scrollWidth
+      }));
+      if(bounds.width>width+1||bounds.broken)errors.push({width,path,bounds});
+      if((width===1488||width===390)&&i<8){
+        await p.screenshot({path:`test-results/${width}-${i}.png`});
+      }
+    }
+  }
+  await open("/?feature=music");
+  const initial=await p.locator(".caption h2").textContent();
+  await p.click("#next");
+  assert.notEqual(await p.locator(".caption h2").textContent(),initial);
+  await p.click("#previous");
+  assert.equal(await p.locator(".caption h2").textContent(),initial);
+  await p.click("#list-link");
+  assert.equal(await p.locator(".rows .card").count(),projects.length);
+  await p.click("#gallery-link");
+  await p.click(".caption a");
+  await p.click(".lead [data-kind=follow]");
+  await p.waitForSelector(".lead [aria-pressed=true]");
+  await p.click(".byline");
+  assert.match(p.url(),/people\/elena/);
+  await p.click("a[aria-label=Search]");
+  await p.fill("input[name=q]","photograph");
+  await p.press("input[name=q]","Enter");
+  await p.click("[data-panel]");
+  await p.check("[name=open]");
+  await p.click("#filters button");
+  assert.ok(await p.locator(".card").count()>0);
+  await p.click(".card .mark >> nth=0");
+  await p.waitForSelector(".card [aria-pressed=true]");
+  await p.click(".card a >> nth=0");
+  await p.click("[data-back]");
+  await p.waitForURL(/explore.*open=1/);
+  await open("/journal");
+  await p.check("#guess input[value='1']");
+  await p.click("#guess .primary");
+  assert.match(await p.locator("#answer h3").innerText(),/Exactly/);
+  await open("/join/music");
+  await p.fill("[name=email]","test@example.org");
+  await p.fill("[name=message]","I can help annotate clips.");
+  await p.click(".fields button");
+  await p.click(".review .primary");
+  await p.click(".receipt a");
+  await p.click("[data-action=withdraw] button");
+  await p.waitForSelector(".empty");
+  await p.setViewportSize({width:390,height:844});
+  await open("/");
+  await p.click("#menu");
+  await p.click("#navigation a[href='/people']");
+  await p.waitForURL("**/people");
+  console.log("Browser issues",errors);
+  assert.deepEqual(errors,[]);
+}finally{
+  await browser.close();
+  server.close();
+}
