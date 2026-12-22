@@ -1,3 +1,4 @@
+import {resultTools} from "./alerts.js";
 import {search} from "./catalog.js";
 import {sites,site,siteTarget} from "./campuses.js";
 import {active,criteria,dropdown,filterPanel,route,tabs} from "./filters.js";
@@ -62,6 +63,7 @@ function results(f,state){
     <div class="toolbar"><nav class="tabs" aria-label="Result type">${allTabs.join("")}</nav>
     <div class="switch"><a href="${esc(mapUrl(f,{open:f.open?"":"1"}))}#matches" aria-pressed="${!!f.open}" role="button">${f.open?icon("Check"):""} Open roles</a>
     <a href="${esc(route("/explore",f,{view:"list"}))}">${icon("List")} List</a></div></div>
+    ${resultTools(f,state,items.length,"/map")}
     ${items.length?cards(items,f,state,context):
     `<div class="empty"><h2>No matching ${f.tab}.</h2><p>Try a different subject or remove a filter.</p><div class="actions">
       ${link(mapUrl({campus:f.campus,view:f.view}),f.campus?"All projects on this campus":"All Illinois projects")}

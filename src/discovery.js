@@ -1,7 +1,9 @@
+import {frontPage,spotlight} from "./features.js";
+import {resultTools} from "./alerts.js";
 import {active,criteria,dropdown,filterPanel,route as buildRoute} from "./filters.js";
 import {site,affiliationLabel} from "./campuses.js";
-import {gallery,featureIndex,issue,projects,project,search} from "./catalog.js";
-import {esc,icon,go,img,card,personCard,page,link,mark,update} from "./ui.js";
+import {gallery,featureIndex,issue,projects,project,person,search} from "./catalog.js";
+import {esc,icon,go,img,card,personCard,page,link,mark} from "./ui.js";
 
 export function home(url,state){
   const start = featureIndex(url.searchParams.get("feature"));
@@ -12,8 +14,8 @@ export function home(url,state){
     const p=project(id);
     const offset = (i-start+gallery.length+half)%gallery.length-half;
     return `<a class="print" href="/projects/${p.id}" data-id="${p.id}" data-offset="${offset}"
-      data-label="${p.area}   /   ${p.topic}" data-title="${p.title}" aria-label="${p.title}"
-      ${Math.abs(offset)>2?'inert hidden':''}>${img(p)}</a>`;
+      data-label="${p.topic} · ${person(p.team[0]).name} · ${i+1} of ${gallery.length}" data-title="${p.title}" aria-label="${p.title}"
+      ${Math.abs(offset)>2?'inert hidden':''}>${img(p,"",Math.abs(offset)>2)}</a>`;
   });
   return page("Research you can join",`
     <section class="hero">
@@ -25,16 +27,13 @@ export function home(url,state){
     <div id="carousel" role="region" aria-label="Featured projects" aria-roledescription="carousel">
       <div class="stage">${slides.join("")}</div>
       <div class="caption"><button class="circle" id="previous" aria-label="Previous project">${icon("ArrowLeft")}</button>
-      <div aria-live="polite" aria-atomic="true"><small>${current.area} &nbsp; / &nbsp; ${current.topic}</small>
+      <div aria-live="polite" aria-atomic="true"><small>${current.topic} · ${person(current.team[0]).name} · ${start+1} of ${gallery.length}</small>
       <h2>${current.title}</h2><a class="link" href="/projects/${current.id}">View project ${go}</a></div>
       <button class="circle" id="next" aria-label="Next project">${icon("ArrowRight")}</button></div>
     </div>`}
     </section>
     <div class="pilot"><span>UIUC pilot preview · Sample projects</span>${link("/map","Explore the campus map")}${link("/about","About the pilot")}</div>
-    <section class="band"><small>University of Illinois Urbana-Champaign</small>
-    <div class="heading"><h2>Open roles</h2>${link("/explore?open=1","See all roles")}</div>
-    <div class="grid">${projects.filter(p=>p.role).slice(0,3).map(p=>card(p,state,"",true)).join("")}</div></section>
-    <section class="band"><div class="heading"><h2>From the field</h2>${link("/people","Meet the teams")}</div>${[...projects].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2).map(update).join("")}</section>
+    ${frontPage(state,current)}
     <section class="band feature"><div><small>Monthly journal</small><h2>The Next<br><em>Question.</em></h2>${link("/journal","Read the issue")}</div>
     <a href="/journal#challenge">${img(project(issue.challenge.id),"",true)}<h3>What am I seeing? ${go}</h3></a></section>`);
 }
@@ -54,7 +53,8 @@ export function explore(url,state) {
     <label>Campus<select name="campus"><option value="">All pilot campuses</option><option value="uiuc" ${f.campus==="uiuc"?"selected":""}>Urbana-Champaign (UIUC)</option></select></label>
     ${dropdown(f,"subject","Subject","All subjects")}${filterPanel(f)}
     <button class="primary">Apply</button>${link(reset,"Reset")}</div>`;
-  return page(q||"Explore research",`<section class="results">
+  const heading=tab==="projects"?"Explore research":tab==="researchers"?"Meet researchers":tab==="students"?"Meet students":"Community members";
+  return page(heading,`<section class="results"><h1 class="sr">${heading}</h1>
     <form action="/explore" role="search"><div class="query">
     <button aria-label="Search">${icon("Search")}</button><input name="q" maxlength="100" autocomplete="off"
     placeholder="${tab==="projects"?"Search projects":"Search people"}" value="${esc(q)}" aria-label="Search projects, students or researchers" ${opts.has("focus")?"autofocus":""}>
@@ -65,11 +65,14 @@ export function explore(url,state) {
     ${["grid","list"].map(view=>`<a aria-label="${view} view" aria-pressed="${view==="list"?list:!list}" role="button" href="${esc(route({view}))}">${icon(view==="grid"?"LayoutGrid":"List")}</a>`).join("")}<a href="${esc(buildRoute("/map",f))}" aria-label="Map view">${icon("Map")} Map</a></div>`}</div>
     ${members?"":filters}</form>
     ${members?"":active({...f,subject:[site(f.campus)?.short,f.subject].filter(Boolean).join(" · ")},reset)}
+    ${tab==="researchers"&&!q&&!count&&!list?spotlight(state,true):""}
+    ${members?"":resultTools(f,state,results.length)}
     ${results.length?`<div class="grid ${list||members?"rows":""}">${results.map((p,i)=>{
       if(members)return `<article class="row"><div><small>Community member</small><h3>@${esc(p.handle)}</h3><p>${esc(p.about)}</p>
         ${p.affiliations.map(a=>`<p class="muted">${esc(affiliationLabel(a))} · Self-reported</p>`).join("")}</div>${p.id===state.user?.id?"":mark(state,"member-"+p.id)}</article>`;
       return tab==="projects"?card(p,state,context,i>2):personCard(p,state,context);
     }).join("")}</div>`:`<div class="empty"><h2>No matches yet.</h2><p>Try a broader phrase or remove a filter.</p>${link("/explore","Explore all projects")}</div>`}
+    ${tab==="researchers"?`<div class="nomination"><h3>Whose work should we feature next?</h3>${link("/nominate","Nominate a researcher")}</div>`:""}
     <p class="muted">${members?"Community profiles are self-described and unverified.":"UIUC pilot preview · Illustrative projects and profiles"}</p>
-    </section>`,tab==="projects"?"Explore":"People");
+    </section>`,tab==="projects"?"Explore":"People",tab==="projects"?"Explore university research by subject, campus and open roles.":"Discover the students and researchers behind Illinois projects.");
 }

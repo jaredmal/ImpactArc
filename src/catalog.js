@@ -204,21 +204,66 @@ export const subjects = [...new Set(projects.flatMap(p=>p.subjects))].sort();
 export const departments = [...new Set(projects.map(p=>p.department))].sort();
 export const modes = [...new Set(projects.map(p=>p.mode).filter(Boolean))].sort();
 
+// Resolve work arrangements separately from words such as "remote sensing".
+const normalize = value => value.normalize("NFKD").toLowerCase()
+  .replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const aliases = new Map([["bio","biology"],["ag","agriculture"],["astro","astronomy"],
+  ["agricultural","agriculture"],["arts","art"],["musical","music"],
+  ["neural","neuro"],["robots","robotics"],["robot","robotics"]]);
+export function interpret(q){
+  let query=normalize(q);
+  const work=query.match(/\b(remote(?! sensing\b)|hybrid|in person|on site|online)\b/);
+  if(work)query=query.replace(work[0]," ");
+  const mode=work?({remote:"Remote",online:"Remote",hybrid:"Hybrid","in person":"In person","on site":"In person"})[work[0]]:"";
+  const student=/\b(?:undergrads?|undergraduates?|students?)\b/;
+  const studentIntent=student.test(query);
+  if(studentIntent)query=query.replace(student," ");
+  const availability=/\b(?:open(?:ings?| positions?| roles?)?|positions?|roles?|opportunit(?:y|ies)|jobs?|internships?)\b/g;
+  const open=availability.test(query)||!!mode||studentIntent;
+  const tokens=query.replace(availability," ").split(/\s+/)
+    .filter(w=>w&&!/^(?:research|projects?|the|a|an|about|in|for|at|on|and|of|with|find|me|show|please)$/.test(w));
+  const words=tokens.map(w=>aliases.get(w)||w);
+  return {mode,open,words,invalid:!!q.trim()&&(!normalize(q)||(!words.length&&!open&&!/\b(research|projects?|studies|study)\b/.test(query)))};
+}
 export function search({q="",tab="projects",topic="",open=false,campus="",subject="",department="",mode=""} = {}) {
-  const words=q.toLowerCase().trim().split(/\s+/).map(w=>w==="bio"?"biology":w);
+  const intent=interpret(q);
+  if(intent.invalid || (mode && intent.mode && mode!==intent.mode))return [];
   const matches = values => {
-    const text = values.join(" ").toLowerCase();
-    const tokens = text.split(/[^\p{L}\p{N}]+/u);
-    return words.every(w=>/^[a-z0-9]{1,3}$/.test(w)?tokens.includes(w):text.includes(w));
+    const tokens = normalize(values.join(" ")).split(" ");
+    return intent.words.every(w=>tokens.some(t=>t===w || (w.length>=4 && t.startsWith(w) && !(w==="urban"&&t==="urbana"))));
   };
-  const eligible = projects.filter(p => (!open || p.role) && (!topic || topic===p.topic)
+  const format=mode||intent.mode;
+  const eligible = projects.filter(p => (!(open||intent.open) || p.role) && (!topic || topic===p.topic)
     && (!campus || p.sites.includes(campus)) && (!subject || p.subjects.includes(subject))
-    && (!department || department===p.department) && (!mode || mode===p.mode));
-  const terms = p => [p.title,p.tags,p.area,p.topic,p.intro,p.role,p.task,p.department,p.mode,...p.subjects];
-  if (tab === "projects") return eligible.filter(p=>matches([...terms(p),...p.team.map(id=>person(id).name)]));
+    && (!department || department===p.department) && (!format || format===p.mode));
+  const terms = p => [p.title,p.tags,p.area,p.topic,p.intro,p.role,p.task,p.department,...p.subjects,
+    ...p.sites.flatMap(id=>[site(id).short,site(id).name,site(id).city])];
+  if(tab==="projects")return eligible.filter(p=>matches([...terms(p),...p.team.map(id=>person(id).name)]));
   return people.filter(a=>tab===a.role.toLowerCase()+"s" && (!campus || a.sites.includes(campus))
     && eligible.some(p=>p.team.includes(a.id) && matches([a.name,a.field,a.question,a.bio,...terms(p)])));
 }
+
+// Offer one spelling correction explicitly. Never use it for automatic alerts.
+export function suggestion(f){
+  const words=normalize(f.q).split(" ");
+  const vocabulary=new Set(normalize([...subjects,...departments,...projects.map(p=>p.topic),...people.map(p=>p.name)].join(" ")).split(" "));
+  for(const [i,w] of words.entries()){
+    if(w.length<5 || vocabulary.has(w))continue;
+    for(const term of vocabulary){
+      if(Math.abs(term.length-w.length)>1)continue;
+      let row=Array.from({length:w.length+1},(_,j)=>j);
+      for(const c of term){
+        const next=[row[0]+1];
+        for(let j=1;j<=w.length;j++)next.push(Math.min(next[j-1]+1,row[j]+1,row[j-1]+Number(c!==w[j-1])));
+        row=next;
+      }
+      const q=words.with(i,term).join(" ");
+      if(row.at(-1)===1 && search({...f,q}).length)return q;
+    }
+  }
+  return "";
+}
+
 // Artwork for the opening composition. Visitors can always select a different print.
 export const openingFeature = "water";
 export function featureIndex(id){

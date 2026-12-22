@@ -86,6 +86,38 @@ if($("#guess")){
   $("#skip").onclick=()=>reveal(null);
 }
 
+// Scale longer text in the large editorial search box without moving the results.
+const queryField=$(".query input");
+if(queryField){
+  const fitQuery=()=>{
+    const length=queryField.value.length;
+    queryField.classList.toggle("medium",length>16 && length<=25);
+    queryField.classList.toggle("long",length>25);
+  };
+  queryField.addEventListener("input",fitQuery);
+  fitQuery();
+}
+const shareDialog=$("#share");
+for(const button of $$("[data-copy]")){
+  button.onclick=()=>{
+    shareDialog.querySelector("h3").textContent=button.getAttribute("aria-label");
+    shareDialog.querySelector("input").value=new URL(button.dataset.copy,location.origin).href;
+    shareDialog.querySelector("[role=status]").textContent="";
+    shareDialog.showModal();
+  };
+}
+$("#copy-link").onclick=async()=>{
+  const field=shareDialog.querySelector("input");
+  const message=shareDialog.querySelector("[role=status]");
+  try{
+    await navigator.clipboard.writeText(field.value);
+    message.textContent="Link copied.";
+  }catch{
+    field.focus();field.select();
+    message.textContent="Link selected. Use your device’s copy command.";
+  }
+};
+
 async function post(fields){
   const response=await fetch("/action",{method:"POST",headers:{"Content-Type":"application/json","X-ImpactArc":"1"},body:JSON.stringify(fields)});
   const data=await response.json();
@@ -110,7 +142,7 @@ for(const b of $$(".mark")){
       for(const item of controls){
         const name=kind==="save"?(on?"Saved":"Save"):(on?"Following":"Follow")+(id.startsWith("campus-")?" campus":"");
         item.setAttribute("aria-pressed",String(on));
-        item.setAttribute("aria-label",name);
+        item.setAttribute("aria-label",(name+" "+item.dataset.object).trim());
         item.querySelector("span").textContent=name;
       }
       toast(message);
@@ -149,7 +181,7 @@ for(const form of $$("form[data-action]")){
         form.querySelector("label").hidden=true;
       }else{
         const next=new URL("/library",location.origin);
-        next.searchParams.set("view",kind==="withdraw"?"requests":"account");
+        next.searchParams.set("view",kind.startsWith("alert")?"alerts":kind==="withdraw"?"requests":"account");
         if(["login","register"].includes(kind)&&form.dataset.campus)next.searchParams.set("campus",form.dataset.campus);
         if(next.searchParams.has("campus")||["affiliation","remove-affiliation"].includes(kind))next.hash="campuses";
         location.replace(next);

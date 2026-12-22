@@ -21,6 +21,21 @@ Open [the local website](http://127.0.0.1:4173). The default database is `data/i
 - Review a sample join request, project submission or support inquiry. Pending requests can be withdrawn. The server stores these locally and never transfers money or forwards messages. Newsletter opt-ins are stored separately. Use test details only.
 - Visit Journal to read the issue and try a visual challenge. The challenge and a text clue lead to the project behind it.
 
+## Weekly features, alerts and sharing
+
+- The preview keeps the opening gallery intact. The researcher feature changes each Monday at 00:00 UTC. Edit the curated pairings in `src/features.js`. Features and nominations are illustrative, and nominations go to the existing local review inbox.
+- Gaining traction compares distinct signed-up accounts with current project saves or follows added in each of two rolling seven-day windows. It needs at least ten in the earlier period and growth in the latest. Removing a mark removes its contribution. Pre-migration marks without timestamps are excluded. No individual activity is published. This is a preview heuristic, not a measure of research quality.
+- The soil campaign is a labeled example with no payment destination. Replace or remove it before publishing any page featuring it. Verify campaign status, totals, beneficiary, timestamps and approved links with the Foundation first.
+- Try `remote astronomy research` and `remote sensing`. Save a search with Notify me on Explore or Map. The library checks for new matching projects and role openings at page load, merges overlapping matches and shows a count. Pausing suppresses alerts. Resuming or marking all read starts from the current catalog. Nothing sends email. Guest alerts use the same private browser session as follows.
+- Keep project IDs stable. When reopening or replacing a role set a fresh `roleId` on the project. Catalog edits alone do not count as launches. The preview treats an ID added to the curated catalog as published, so keep drafts and historical imports out.
+- Share buttons copy a direct link to the current origin, omitting search parameters. Local preview links only work where that server is reachable.
+
+## Publication safeguards
+
+By default all pages remain noindex and the sitemap is empty. `PUBLIC_ORIGIN` requires a trusted HTTPS origin. `REVIEWED_PATHS` is a comma-separated list of exact public paths, restricted to approved page types. Both settings are required for indexing. Leave them unset during the preview. Private pages, filtered search results and forms cannot be listed. The robots file allows crawlers to read noindex directives.
+
+Review visible content, related links, consent, sharing images, metadata and every rotating feature before allowing a page. Replace fictional profiles, preserve canonical paths, and verify the sitemap, JSON-LD and mobile presentation. If the hosted origin changes, update the configured origin. Field guides live in `src/features.js` and are linked from the Journal.
+
 ## Content
 
 Edit `src/catalog.js` to change the sample catalog. Keep IDs unique and stable. Use a matching square WebP file at `public/assets/<id>.webp`. Include the subject, accessible description, team IDs, plain-language search terms, current question, method, needs, update and related work. Omit the role for a closed project. The gallery is the editorial order. The issue configuration selects a story, an opening and a separate challenge. Update these data entries instead of changing page templates. Only trusted editors should modify the catalog. Submitted projects never publish automatically.

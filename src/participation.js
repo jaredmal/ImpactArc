@@ -1,27 +1,28 @@
+import {alertList} from "./alerts.js";
 import {sites,site,roles,followedSite,siteTarget,affiliationLabel} from "./campuses.js";
 import {project,person,projects} from "./catalog.js";
 import {esc,icon,go,img,card,page,link,mark,update} from "./ui.js";
 
 export function requestPage(kind,target,url){
-  const request=kind==="campus";
+  const request=kind==="campus",nominate=kind==="nominate";
   const location=site(url?.searchParams.get("campus"));
   const p=project(target);
   const platform=target==="impactarc";
   const share=kind==="share",join=kind==="join";
-  const title=request?"Request a campus":share?"Share a project":join?"Ask to join":platform?"Support ImpactArc":"Support this project";
-  const label=request?"Subject of interest (optional)":share?"What question are you exploring and who could help?":join?"What interests you about this role?":"How would you like to help?";
-  const notice=request?"Tell us where you’d like to see ImpactArc next. We use these requests to plan campus outreach.":share?"Describe the research in everyday language. Submissions stay private until reviewed.":join?
+  const title=nominate?"Nominate a researcher":request?"Request a campus":share?"Submit a project":join?"Ask to join":platform?"Support ImpactArc":"Support this project";
+  const label=nominate?"What question are they investigating, and why should we feature their work?":request?"Subject of interest (optional)":share?"What question are you exploring and who could help?":join?"What interests you about this role?":"How would you like to help?";
+  const notice=nominate?"Suggest a researcher, student or collaborator for a spotlight. Nominations stay private. A team member would need to approve a story before publication.":request?"Tell us where you’d like to see ImpactArc next. We use these requests to plan campus outreach.":share?"Describe the research in everyday language. Submissions stay private until reviewed.":join?
     p.role+" · "+p.time+". "+p.task:platform?
     "Ask about a partnership, sponsorship or design session with the ImpactArc team. This is separate from university giving.":
     "The team is interested in support for "+p.need.toLowerCase()+". This inquiry concerns the project only.";
   return page(title,`<section class="form-page"><div>
-    <small>${request?"Campus map":share?"Research teams":platform?"ImpactArc team":"UIUC · Sample project"}</small>
+    <small>${nominate?"Researcher spotlight":request?"Campus map":share?"Research teams":platform?"ImpactArc team":"UIUC · Sample project"}</small>
     <h1>${title}</h1>${p?`<h3>${p.title}</h3>`:""}<p>${notice}</p>
     <p class="muted">Preview only. Use test details. Submissions are stored for review. No email is sent and no money is collected.</p>
     ${request?link("/map","Back to Illinois"):p?link("/projects/"+p.id,"Back to project"):link("/about","How it works")}</div>
     <form data-action="${kind}" data-review="yes">
     <input type="hidden" name="target" value="${target}">
-    <div class="fields">${request?`<label>University or campus<input name="title" required maxlength="120" value="${esc(location?.name)}"></label>`:""}${share?'<label>Project title<input name="title" required maxlength="120"></label>':""}
+    <div class="fields">${nominate?'<label>Researcher and field<input name="title" required maxlength="120"></label>':""}${request?`<label>University or campus<input name="title" required maxlength="120" value="${esc(location?.name)}"></label>`:""}${share?'<label>Project title<input name="title" required maxlength="120"></label>':""}
     <label>Contact email<input type="email" name="email" placeholder="you@example.org" maxlength="254" required></label>
     <label>${label}<textarea name="message" rows="${request?2:6}" ${request?"":"required"} maxlength="2000"></textarea></label>
     <button class="primary">Review ${icon("ArrowRight")}</button></div>
@@ -95,12 +96,13 @@ export function library(url,state){
   const view=url.searchParams.get("view")||"following";
   let body;
   if(view==="account")body=account(state,url.searchParams.has("login"),site(url.searchParams.get("campus")));
+  if(view==="alerts")body=alertList(state);
   if(view==="saved"&&state.saved.length)body=`<div class="grid">${state.saved.map(project).filter(Boolean).map(p=>card(p,state)).join("")}</div>`;
   if(view==="following"&&state.following.length)body=following(state);
   if(view==="requests"&&state.requests.length)body=state.requests.map(r=>`<div class="row"><div><small>${esc(r.kind)} · ${esc(r.status)}</small><h3>${esc(r.title)}</h3><p>${r.created.slice(0,10)}</p></div>
     ${r.status==="Pending review"?`<form data-action="withdraw"><input type="hidden" name="id" value="${r.id}"><button>Withdraw</button><p role="status"></p></form>`:""}</div>`).join("");
   const empty=view==="saved"?"Bookmark a project to read it later.":view==="requests"?"New requests will appear here.":"Follow a campus, person or project to see updates here.";
   return page("My library",`<section class="issue library"><small>${state.user?.handle?"@"+esc(state.user.handle):"Private to this browser · 30 days"}</small>
-    <h1>My <em>library.</em></h1><nav class="tabs">${["following","saved","requests","account"].map(k=>`<a ${view===k?'aria-current="page"':""} href="/library?view=${k}">${k}</a>`).join("")}</nav>
+    <h1>My <em>library.</em></h1><nav class="tabs">${["following","saved","alerts","requests","account"].map(k=>`<a ${view===k?'aria-current="page"':""} href="/library?view=${k}">${k}${k==="alerts"&&state.matches.length?" ("+state.matches.length+")":""}</a>`).join("")}</nav>
     ${body||`<div class="empty"><h2>${empty}</h2>${link("/explore","Find a project")}</div>`}</section>`);
 }

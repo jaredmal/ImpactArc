@@ -1,3 +1,4 @@
+import {inbox,baseline,readAlert} from "./alerts.js";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -32,6 +33,10 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
     CREATE TABLE IF NOT EXISTS marks (
       uid INTEGER REFERENCES users(id), kind TEXT, target TEXT, PRIMARY KEY(uid,kind,target)
     );
+    CREATE TABLE IF NOT EXISTS alerts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL REFERENCES users(id),
+      query TEXT NOT NULL, seen TEXT NOT NULL, paused INTEGER NOT NULL DEFAULT 0, UNIQUE(uid,query)
+    );
     CREATE TABLE IF NOT EXISTS requests (
       id INTEGER PRIMARY KEY, uid INTEGER REFERENCES users(id), kind TEXT, target TEXT,
       email TEXT, title TEXT, message TEXT, status TEXT DEFAULT 'Pending review',
@@ -41,6 +46,9 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
       email TEXT PRIMARY KEY, created TEXT DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  // Existing marks lack a trustworthy date and are excluded from weekly comparisons.
+  if(!db.prepare("PRAGMA table_info(marks)").all().some(c=>c.name==="marked_at"))
+    db.exec("ALTER TABLE marks ADD COLUMN marked_at INTEGER");
   const run = (sql,...args) => db.prepare(sql).run(...args);
   const one = (sql,...args) => db.prepare(sql).get(...args);
   const all = (sql,...args) => db.prepare(sql).all(...args);
@@ -58,11 +66,23 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
     run("INSERT INTO sessions VALUES(?,?,unixepoch()+2592000)",digest(key),uid);
     return key;
   }
+  function rising(){
+    // Count once per account per period, including only active marks.
+    return all(`WITH counts AS (
+        SELECT target,
+          count(DISTINCT CASE WHEN marked_at>unixepoch('now','-7 days') THEN uid END) recent,
+          count(DISTINCT CASE WHEN marked_at<=unixepoch('now','-7 days') THEN uid END) previous
+        FROM marks JOIN users ON users.id=marks.uid
+        WHERE handle IS NOT NULL AND marked_at>unixepoch('now','-14 days')
+        GROUP BY target)
+      SELECT target FROM counts WHERE previous>=10 AND recent>previous
+      ORDER BY recent-previous DESC,target`).map(r=>r.target).filter(project);
+  }
   function state(key) {
     const user = lookup(key);
     const rows = user ? all("SELECT kind,target FROM marks WHERE uid=? ORDER BY rowid DESC",user.id) : [];
     const targets = kind => rows.filter(m=>m.kind===kind).map(m=>m.target);
-    return {user, saved:targets("save"), following:targets("follow"), members:list(),
+    return {user,...inbox(user?all("SELECT id,query,seen,paused FROM alerts WHERE uid=? ORDER BY id DESC",user.id):[]), saved:targets("save"), following:targets("follow"), members:list(),
       affiliations:user?.handle?all("SELECT site,role,visible FROM affiliations WHERE uid=?",user.id):[],
       requests:user ? all("SELECT id,kind,target,title,status,created FROM requests WHERE uid=? ORDER BY id DESC",user.id) : []};
   }
@@ -91,7 +111,9 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
         check(found && timingSafeEqual(found.secret,secret),"Check your username and password.");
         uid=found.id;
         if(user && !user.handle) {
-          run("INSERT OR IGNORE INTO marks SELECT ?,kind,target FROM marks WHERE uid=?",uid,user.id);
+          run("INSERT OR IGNORE INTO marks(uid,kind,target,marked_at) SELECT ?,kind,target,marked_at FROM marks WHERE uid=?",uid,user.id);
+          run("UPDATE OR IGNORE alerts SET uid=? WHERE uid=?",uid,user.id);
+          run("DELETE FROM alerts WHERE uid=?",user.id);
           run("UPDATE requests SET uid=? WHERE uid=?",uid,user.id);
           run("DELETE FROM marks WHERE uid=?",user.id);
         }
@@ -121,6 +143,27 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
       }
       return user.id;
     }
+    if(kind==="alert"){
+      check(typeof body.query==="string" && body.query.length<2000 && readAlert(body.query),"Choose current search filters.");
+      const uid=owner();
+      check(one("SELECT count(*) AS count FROM alerts WHERE uid=?",uid).count<40,"Remove a saved search before adding more.");
+      run("INSERT OR IGNORE INTO alerts(uid,query,seen) VALUES(?,?,?)",uid,body.query,baseline());
+      return {key:nextKey,message:"Alert saved in your library."};
+    }
+    if(kind.startsWith("alert-")){
+      check(user,"Open your library first.");
+      if(kind==="alert-read"){
+        run("UPDATE alerts SET seen=? WHERE uid=? AND paused=0",baseline(),user.id);
+      }else{
+        const id=field("id",20);
+        check(one("SELECT id FROM alerts WHERE uid=? AND id=?",user.id,id),"Alert unavailable.");
+        if(kind==="alert-remove")run("DELETE FROM alerts WHERE uid=? AND id=?",user.id,id);
+        else if(kind==="alert-pause")run("UPDATE alerts SET paused=1 WHERE uid=? AND id=?",user.id,id);
+        else if(kind==="alert-resume")run("UPDATE alerts SET paused=0,seen=? WHERE uid=? AND id=? AND paused=1",baseline(),user.id,id);
+        else throw new Invalid("Unknown alert action.");
+      }
+      return {message:"Library updated."};
+    }
     if(kind==="profile"){
       check(user?.handle,"Sign in to list a profile.");
       const listed = body.listed==="on";
@@ -148,7 +191,7 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
       const member = list().find(m=>"member-"+m.id===target);
       check(project(target) || (kind==="follow" && (person(target) || followedSite(target) || (member && member.id!==user?.id))),"This item is unavailable.");
       const uid=owner();
-      if(body.on==="yes") run("INSERT OR IGNORE INTO marks VALUES(?,?,?)",uid,kind,target);
+      if(body.on==="yes") run("INSERT OR IGNORE INTO marks(uid,kind,target,marked_at) VALUES(?,?,?,unixepoch())",uid,kind,target);
       else run("DELETE FROM marks WHERE uid=? AND kind=? AND target=?",uid,kind,target);
       return {key:nextKey, message:body.on==="yes"?(kind==="save"?"Saved to your library.":"Added to Following."):"Removed from your library."};
     }
@@ -157,12 +200,12 @@ export function openStore(file = process.env.DB_PATH || "data/impactarc.sqlite")
       return {message:"Request withdrawn."};
     }
     const p = project(target);
-    check((kind==="join" && p?.role) || (kind==="support" && (p || target==="impactarc")) || (["share","campus"].includes(kind) && !target),"This request is unavailable.");
-    const title=["campus","share"].includes(kind)?field("title",120):p?.title || "ImpactArc";
+    check((kind==="join" && p?.role) || (kind==="support" && (p || target==="impactarc")) || (["share","campus","nominate"].includes(kind) && !target),"This request is unavailable.");
+    const title=["campus","share","nominate"].includes(kind)?field("title",120):p?.title || "ImpactArc";
     const message=kind==="campus"&&!body.message?.trim()?"":field("message",2000);
     const address=email();
     run("INSERT INTO requests(uid,kind,target,email,title,message) VALUES(?,?,?,?,?,?)",owner(),kind,target,address,title,message);
     return {key:nextKey, message:"Received for review. Track it in your library."};
   }
-  return {db,state,act};
+  return {db,state,act,rising};
 }

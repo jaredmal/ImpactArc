@@ -2,6 +2,8 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { extname, resolve } from "node:path";
+import {publication} from "./publication.js";
+import {guides,guidePage} from "./features.js";
 import { campusMap } from "./map.js";
 import { home,explore } from "./discovery.js";
 import { story,profile,journal,about } from "./stories.js";
@@ -22,8 +24,13 @@ function render(url,state) {
   if(path==="/journal")return journal();
   if(path==="/about")return about();
   if(path==="/library")return library(url,state);
+  if(path==="/nominate")return requestPage("nominate","");
   if(path==="/share")return requestPage("share","");
   if(path!=="/"+section+"/"+id)return;
+  if(section==="guides"){
+    const guide=guides.find(g=>g.id===id);
+    return guide&&guidePage(guide);
+  }
   if(section==="people"&&person(id))return profile(person(id),url,state);
   if(section==="projects"&&project(id))return story(project(id),url,state);
   if(section==="join"&&project(id)?.role)return requestPage(section,id);
@@ -31,6 +38,7 @@ function render(url,state) {
 }
 
 export function makeServer(file) {
+  const seo=publication();
   const store=openStore(file);
   const rates=new Map();
   const reset=setInterval(()=>rates.clear(),60000).unref();
@@ -74,8 +82,12 @@ export function makeServer(file) {
         res.setHeader("Cache-Control","public, no-cache");
         return send(200,data,type);
       }
-      const result=render(url,store.state(key));
-      send(result?200:404,layout(result||page("Not found",`<section class="empty"><h1>Page not found.</h1>${link("/explore","Explore projects")}</section>`)),"text/html; charset=utf-8");
+      if(url.pathname==="/robots.txt")return send(200,seo.robots);
+      if(url.pathname==="/sitemap.xml")return send(200,seo.sitemap,"application/xml; charset=utf-8");
+      const state=store.state(key);
+      if(url.pathname==="/")state.popular=store.rising();
+      const result=render(url,state);
+      send(result?200:404,layout(result||page("Not found",`<section class="empty"><h1>Page not found.</h1>${link("/explore","Explore projects")}</section>`),seo.metadata(url,result),state.matches.length),"text/html; charset=utf-8");
     }catch(error){
       if(error instanceof Invalid)return json(400,{error:error.message});
       if(error instanceof SyntaxError)return json(400,{error:"Invalid input."});

@@ -21,7 +21,7 @@ try{
     assert.equal(response.status(),200);
     await p.evaluate(()=>document.fonts.ready);
   };
-  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
+  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus","/nominate","/guides/hidden-stars","/guides/getting-started","/library?view=alerts","/explore?q=remote+astronomy+research",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
   for(const width of [1488,390,320,768,1024,1366]){
     await p.setViewportSize({width,height:width===1488?1058:844});
     for(const [i,path] of checks.entries()){
@@ -97,6 +97,31 @@ try{
   await p.click(".grouping a:has-text('Department')");
   await p.waitForSelector(".research-group");
   assert.equal(await p.locator(".research-group .card").count(),projects.length);
+  await open("/explore?q=astronmy");
+  await p.getByRole("link",{name:/Did you mean/}).click();
+  await p.waitForSelector(".card");
+  await p.click(".notify summary");
+  await p.click(".notify .primary");
+  await p.waitForURL("**/library?view=alerts");
+  await p.click("[data-action=alert-pause] button");
+  await p.waitForSelector("[data-action=alert-resume]");
+  await p.click("[data-action=alert-resume] button");
+  await p.waitForSelector("[data-action=alert-pause]");
+  await p.click("[data-action=alert-remove] button");
+  await p.waitForSelector(".alert-list > p");
+  await p.waitForFunction(()=>!document.querySelector("[data-action=alert-remove]"));
+  await open("/map?campus=uiuc&subject=Agriculture&mode=Remote");
+  await p.click(".notify summary");
+  await p.click(".notify .primary");
+  await p.waitForSelector(".alert-list article");
+  assert.match(await p.locator(".alert-list article").innerText(),/0 current matches/);
+  await open("/people/simone");
+  await p.click(".selected");
+  await p.click(".lead [data-copy]");
+  assert.equal(await p.inputValue("dialog input"),base+"/projects/space");
+  await p.press("dialog button","Escape");
+  await p.click("a:has-text('Back to Dr. Simone Gray')");
+  await p.waitForURL("**/people/simone");
   console.log("Browser issues",errors);
   assert.deepEqual(errors,[]);
 }finally{
