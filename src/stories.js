@@ -3,8 +3,9 @@ import {esc,icon,go,img,page,link,mark,byline,date,update} from "./ui.js";
 
 function back(url,people=false){
   const from=url.searchParams.get("from");
-  const valid=from?.startsWith("/explore?");
-  const q=valid?new URLSearchParams(from.slice(9)).get("q"):"";
+  const map = from==="/map" || from?.startsWith("/map?");
+  const valid=map || from?.startsWith("/explore?");
+  const q=map?"Back to map":valid?new URLSearchParams(from.slice(9)).get("q"):"";
   return `<a class="back" data-back href="${valid?esc(from):people?"/people":"/explore"}">${icon("ArrowLeft")} ${esc(q||(people?"People":"Explore"))}</a>`;
 }
 function selected(p){
@@ -27,7 +28,7 @@ export function story(p,url,state) {
     <section class="reading" id="story"><h2>${p.question}</h2><p>${p.story}</p><h3>What we’re testing</h3><p>${p.method}</p></section>
     <section class="band" id="team"><h2>Meet the team</h2>
     <div class="pair">${p.team.map(byline).join("")}</div>
-    ${p.role?`<div class="reading"><small>Open role · ${p.time} · UIUC</small><h3>${p.role}</h3><p>${p.task}</p>${link("/join/"+p.id,"Ask to join")}</div>`:
+    ${p.role?`<div class="reading"><small>Open role · ${p.time} · ${p.mode} · UIUC</small><h3>${p.role}</h3><p>${p.task}</p>${link("/join/"+p.id,"Ask to join")}</div>`:
     "<p>This team has no current openings. Follow the project for future updates.</p>"}</section>
     <section id="updates" class="band reading"><small>Team update · ${date(p.date)}</small><h2>${p.update}</h2><p>${p.note}</p>${mark(state,p.id)}</section>
     <section id="support" class="band reading"><h2>Support this project</h2><p>${p.need} would help the team take the next step.</p>${link("/support/"+p.id,"Ask about project support")}</section>
@@ -37,7 +38,7 @@ export function story(p,url,state) {
 export function profile(a,url,state){
   const work=workBy(a.id);
   return page(a.name,`<section class="split profile">
-    ${img(a,"cover")}<div class="lead"><small>${a.role} &nbsp; / &nbsp; UIUC</small><h1>${a.name}</h1>
+    ${img(a,"cover")}<div class="lead">${url.searchParams.get("from")?.startsWith("/map")?back(url,true):""}<small>${a.role} &nbsp; / &nbsp; UIUC</small><h1>${a.name}</h1>
     <p>${a.field}<br>${campus}</p><blockquote>“${a.question.replace(a.accent,`<em>${a.accent}</em>`)}”</blockquote>
     <div class="actions">${mark(state,a.id)} <span class="muted">Illustrative profile</span></div></div></section>
     <section class="band"><h2>Selected projects</h2><div class="pair">${work.map(selected).join("")}</div></section>
@@ -67,12 +68,12 @@ export function about(){
     <div class="pair"><div><h2>Starting at Illinois.</h2>
     <p>ImpactArc helps researchers tell the story behind their work, students find ways to contribute and supporters understand what a project needs.</p>
     <p>We’re piloting at the ${campus}. ImpactArc grew through UIDEA, the University of Illinois Foundation’s startup accelerator.</p>
-    ${link("/explore","Explore sample projects")}</div>${img(project("farm"))}</div></section>
+    ${link("/map","Explore Illinois campuses")}</div>${img(project("farm"))}</div></section>
     <section class="band reading"><h2>How it works</h2><p>Search for a topic in your own words. Save a project for later or follow the team to see its updates in your library. Both actions are separate from the newsletter.</p>
     <p>Have work to share? Describe your question and what your team needs. The pilot team reviews submissions before anything becomes public.</p>${link("/share","Share a project")}</section>
     <section class="band reading"><h2>Meet ImpactArc</h2><p>Help test the site, sponsor a collection or talk with the platform team about partnerships. Support for ImpactArc is separate from giving to a university project.</p>${link("/support/impactarc","Contact the team")}</section>
     <section class="band reading" id="privacy"><h2>Preview and privacy</h2>
     <p>All featured profiles, project stories, openings and photos are examples. Requests go into this preview’s review queue. They do not contact university staff, initiate a donation or enroll anyone in a study. Use test details only.</p>
-    <p>A private session cookie connects your library to this browser for 30 days. Create an account to sign in elsewhere. Your bookmarks and follows stay private. Listing a community profile is optional and shares only your username and introduction.</p>
+    <p>A private session cookie connects your library to this browser for 30 days. Create an account to sign in elsewhere. Your bookmarks and follows stay private. Listing a community profile is optional and shares your username, introduction and any campus affiliations you choose to display. Campus tags are self-reported. Following a campus is private.</p>
     <p>Requests and newsletter signups are stored on this server for review. You can withdraw pending requests in your library. No advertising trackers or third-party embeds are used.</p></section>`,"About");
 }

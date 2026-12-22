@@ -21,7 +21,7 @@ try{
     assert.equal(response.status(),200);
     await p.evaluate(()=>document.fonts.ready);
   };
-  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
+  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
   for(const width of [1488,390,320,768,1024,1366]){
     await p.setViewportSize({width,height:width===1488?1058:844});
     for(const [i,path] of checks.entries()){
@@ -80,6 +80,23 @@ try{
   await p.click("#menu");
   await p.click("#navigation a[href='/people']");
   await p.waitForURL("**/people");
+  await open("/map");
+  await p.click(".pin.peoria");
+  await p.waitForSelector(".guide-body");
+  await p.click(".back");
+  await p.selectOption("[name=subject]","Agriculture");
+  await p.click(".map-fields .primary");
+  await p.waitForURL(/subject=Agriculture/);
+  await p.click(".pin.uiuc");
+  await p.waitForSelector(".campus-page");
+  assert.equal(await p.locator(".card").count(),1);
+  await p.click(".card a");
+  await p.click("[data-back]");
+  await p.waitForURL(/campus=uiuc.*subject=Agriculture/);
+  await p.click(".active-filter a");
+  await p.click(".grouping a:has-text('Department')");
+  await p.waitForSelector(".research-group");
+  assert.equal(await p.locator(".research-group .card").count(),projects.length);
   console.log("Browser issues",errors);
   assert.deepEqual(errors,[]);
 }finally{

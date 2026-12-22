@@ -1,3 +1,5 @@
+import {active,criteria,dropdown,filterPanel,route as buildRoute} from "./filters.js";
+import {site,affiliationLabel} from "./campuses.js";
 import {gallery,featureIndex,issue,projects,project,search} from "./catalog.js";
 import {esc,icon,go,img,card,personCard,page,link,mark,update} from "./ui.js";
 
@@ -16,7 +18,7 @@ export function home(url,state){
   return page("Research you can join",`
     <section class="hero">
     <h1>Research <em>you can join.</em></h1>
-    <div class="subhead"><p>Meet university teams looking for students and supporters.</p>
+    <div class="subhead"><p>From art to astronomy, meet research teams, join a project or support their work.</p>
     <div class="switch"><a aria-pressed="${!list}" role="button" href="/?feature=${current.id}" id="gallery-link">${icon("Images")} Gallery</a>
     <a aria-pressed="${list}" role="button" href="/?view=list&amp;feature=${current.id}" id="list-link">${icon("List")} List</a></div></div>
     ${list?`<div class="grid rows">${projects.map(p=>card(p,state)).join("")}</div>`:`
@@ -28,7 +30,7 @@ export function home(url,state){
       <button class="circle" id="next" aria-label="Next project">${icon("ArrowRight")}</button></div>
     </div>`}
     </section>
-    <div class="pilot"><span>UIUC pilot preview · Sample projects</span>${link("/about","About the pilot")}</div>
+    <div class="pilot"><span>UIUC pilot preview · Sample projects</span>${link("/map","Explore the campus map")}${link("/about","About the pilot")}</div>
     <section class="band"><small>University of Illinois Urbana-Champaign</small>
     <div class="heading"><h2>Open roles</h2>${link("/explore?open=1","See all roles")}</div>
     <div class="grid">${projects.filter(p=>p.role).slice(0,3).map(p=>card(p,state,"",true)).join("")}</div></section>
@@ -38,27 +40,20 @@ export function home(url,state){
 }
 export function explore(url,state) {
   const opts=url.searchParams;
-  const q=(opts.get("q")||"").slice(0,100);
-  const tab=opts.get("tab") || (url.pathname==="/people"?"researchers":"projects");
-  const topic=opts.get("topic")||"";
-  const open=opts.has("open");
+  const f=criteria(url);
+  const {q,tab,topic,open}=f;
   const list=opts.get("view")==="list";
   const members=tab==="members";
-  const results=members?state.members.filter(m=>(m.handle+" "+m.about).toLowerCase().includes(q.toLowerCase())):search({q,tab,topic,open});
-  const route=changes=>{
-    const params=new URLSearchParams({q,tab,topic,open:open?"1":"",view:list?"list":"",...changes});
-    if(params.get("tab")==="members"){params.delete("topic");params.delete("open");}
-    for(const k of [...params.keys()]) if(!params.get(k)) params.delete(k);
-    return "/explore?"+params;
-  };
+  const results=members?state.members.filter(m=>[m.handle,m.about,...m.affiliations.map(affiliationLabel)].join(" ").toLowerCase().includes(q.toLowerCase())):search(f);
+  const route=changes=>buildRoute("/explore",{...f,view:list?"list":""},changes);
+  const reset=buildRoute("/explore",{q,tab,view:list?"list":""});
+  const count=[topic,open,f.subject,f.department,f.mode,f.campus].filter(Boolean).length;
   const context="?from="+encodeURIComponent(route({}));
   const tabs=["projects","researchers","students",...(state.members.length?["members"]:[])];
   const filters=`<div class="filters" id="filters" hidden>
-    <label>Campus<select name="campus"><option value="uiuc">Urbana-Champaign (UIUC)</option></select></label>
-    <label>Topic<select name="topic"><option value="">All topics</option>
-    ${projects.map(p=>`<option ${p.topic===topic?"selected":""}>${p.topic}</option>`).join("")}</select></label>
-    <label class="check"><input type="checkbox" name="open" value="1" ${open?"checked":""}>Open roles only</label>
-    <button class="primary">Apply</button>${link(route({open:"",topic:""}),"Reset")}</div>`;
+    <label>Campus<select name="campus"><option value="">All pilot campuses</option><option value="uiuc" ${f.campus==="uiuc"?"selected":""}>Urbana-Champaign (UIUC)</option></select></label>
+    ${dropdown(f,"subject","Subject","All subjects")}${filterPanel(f)}
+    <button class="primary">Apply</button>${link(reset,"Reset")}</div>`;
   return page(q||"Explore research",`<section class="results">
     <form action="/explore" role="search"><div class="query">
     <button aria-label="Search">${icon("Search")}</button><input name="q" maxlength="100" autocomplete="off"
@@ -66,12 +61,13 @@ export function explore(url,state) {
     ${q?`<a href="${esc(route({q:""}))}" aria-label="Clear search">${icon("X")}</a>`:""}</div>
     <input type="hidden" value="${esc(tab)}" name="tab">${list?'<input type="hidden" name="view" value="list">':""}
     <div class="toolbar"><div class="tabs">${tabs.map(k=>`<a href="${esc(route({tab:k}))}" ${tab===k?'aria-current="page"':""}>${k}</a>`).join("")}</div>
-    ${members?"":`<div class="switch"><button type="button" data-panel="filters" aria-expanded="false" aria-controls="filters">Filters${open||topic?" ("+(Number(open)+Number(!!topic))+")":""} ${icon("SlidersHorizontal")}</button>
-    ${["grid","list"].map(view=>`<a aria-label="${view} view" aria-pressed="${view==="list"?list:!list}" role="button" href="${esc(route({view}))}">${icon(view==="grid"?"LayoutGrid":"List")}</a>`).join("")}</div>`}</div>
+    ${members?"":`<div class="switch"><button type="button" data-panel="filters" aria-expanded="false" aria-controls="filters">Filters${count?" ("+count+")":""} ${icon("SlidersHorizontal")}</button>
+    ${["grid","list"].map(view=>`<a aria-label="${view} view" aria-pressed="${view==="list"?list:!list}" role="button" href="${esc(route({view}))}">${icon(view==="grid"?"LayoutGrid":"List")}</a>`).join("")}<a href="${esc(buildRoute("/map",f))}" aria-label="Map view">${icon("Map")} Map</a></div>`}</div>
     ${members?"":filters}</form>
-    ${open||topic?`<div class="active-filter">${[topic,open?"Open roles":""].filter(Boolean).map(esc).join(" · ")} <a href="${esc(route({open:"",topic:""}))}">Clear filters ${icon("X")}</a></div>`:""}
+    ${members?"":active({...f,subject:[site(f.campus)?.short,f.subject].filter(Boolean).join(" · ")},reset)}
     ${results.length?`<div class="grid ${list||members?"rows":""}">${results.map((p,i)=>{
-      if(members)return `<article class="row"><div><small>Community member</small><h3>@${esc(p.handle)}</h3><p>${esc(p.about)}</p></div>${p.id===state.user?.id?"":mark(state,"member-"+p.id)}</article>`;
+      if(members)return `<article class="row"><div><small>Community member</small><h3>@${esc(p.handle)}</h3><p>${esc(p.about)}</p>
+        ${p.affiliations.map(a=>`<p class="muted">${esc(affiliationLabel(a))} · Self-reported</p>`).join("")}</div>${p.id===state.user?.id?"":mark(state,"member-"+p.id)}</article>`;
       return tab==="projects"?card(p,state,context,i>2):personCard(p,state,context);
     }).join("")}</div>`:`<div class="empty"><h2>No matches yet.</h2><p>Try a broader phrase or remove a filter.</p>${link("/explore","Explore all projects")}</div>`}
     <p class="muted">${members?"Community profiles are self-described and unverified.":"UIUC pilot preview · Illustrative projects and profiles"}</p>

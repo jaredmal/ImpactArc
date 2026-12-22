@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { extname, resolve } from "node:path";
+import { campusMap } from "./map.js";
 import { home,explore } from "./discovery.js";
 import { story,profile,journal,about } from "./stories.js";
 import { requestPage,library } from "./participation.js";
@@ -16,6 +17,8 @@ function render(url,state) {
   const [,section,id]=path.split("/");
   if(path==="/")return home(url,state);
   if(path==="/explore"||path==="/people")return explore(url,state);
+  if(path==="/map")return campusMap(url,state);
+  if(path==="/request-campus")return requestPage("campus","",url);
   if(path==="/journal")return journal();
   if(path==="/about")return about();
   if(path==="/library")return library(url,state);

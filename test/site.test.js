@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {once} from "node:events";
 import {makeServer} from "../src/server.js";
+import {explore} from "../src/discovery.js";
+import {campusMap} from "../src/map.js";
 import {openStore} from "../src/store.js";
 import {projects,people,project,person,gallery,search,featureIndex,issue} from "../src/catalog.js";
 
@@ -26,6 +28,83 @@ test("topics, keywords, roles and connected people",()=>{
   assert.ok(search({q:"stars",tab:"researchers"}).some(p=>p.id==="simone"));
   assert.equal(search({open:true,topic:"Neuroscience"}).length,0);
   assert.equal(search({q:"no match here"}).length,0);
+});
+
+test("campus filters narrow the projects and their teams together",()=>{
+  const f={campus:"uiuc",subject:"Agriculture",open:true,mode:"Hybrid"};
+  assert.deepEqual(search(f).map(p=>p.id),["farm"]);
+  for(const tab of ["researchers","students"]){
+    const result=search({...f,tab});
+    assert.equal(result.length,1);
+    assert.ok(project("farm").team.includes(result[0].id));
+    assert.deepEqual(search({...f,tab,campus:"peoria"}),[]);
+  }
+  assert.deepEqual(search({q:"ai"}).map(p=>p.id),["space"]);
+  assert.deepEqual(search({q:"bio"}),search({subject:"Biology"}));
+  assert.equal(search({department:"Natural resources"}).length,3);
+  assert.deepEqual(search({...f,mode:"Remote"}),[]);
+});
+
+test("map directory, campus guides, grouped results and return links",t=>{
+  const {state,db}=openStore(":memory:");
+  t.after(()=>db.close());
+  const map=query=>campusMap(new URL("http://localhost/map?"+query),state("")).body;
+  const overview=map("subject=Agriculture");
+  assert.equal(overview.match(/data-place=/g).length,10);
+  assert.match(overview,/1 project · Preview/);
+  assert.match(overview,/campus=uiuc&amp;subject=Agriculture/);
+  assert.equal(map("view=list").match(/data-place=/g).length,5);
+  const pilot=map("campus=uiuc&subject=Agriculture");
+  assert.match(pilot,/href="\/map\?subject=Agriculture"/);
+  assert.match(pilot,/\/projects\/farm\?from=%2Fmap%3Fcampus%3Duiuc%26subject%3DAgriculture/);
+  assert.equal(pilot.match(/class="card"/g).length,1);
+  for(const group of ["subject","department"]){
+    const grouped=map("campus=uiuc&group="+group);
+    assert.match(grouped,/class="research-group"/);
+    const ids=[...grouped.matchAll(/href="\/projects\/([a-z]+)\?/g)].map(m=>m[1]);
+    assert.deepEqual(ids.sort(),projects.map(p=>p.id).sort());
+  }
+  for(const campus of ["peoria","chicago","rockford","springfield"]){
+    const guide=map("campus="+campus);
+    assert.match(guide,/No projects listed here yet/);
+    assert.ok(guide.includes("/request-campus?campus="+campus));
+    assert.doesNotMatch(guide,/class="card"/);
+  }
+  assert.match(map("campus=peoria"),/University of Illinois College of Medicine Peoria/);
+});
+
+test("following, requesting and displaying a campus have separate privacy controls",async t=>{
+  const {state,act,db}=openStore(":memory:");
+  t.after(()=>db.close());
+  const target="campus-uiuc";
+  const a={kind:"affiliation",target:"peoria",role:"Student"};
+  await assert.rejects(act("",a));
+  await assert.rejects(act("",{kind:"save",target,on:"yes"}));
+  await assert.rejects(act("",{kind:"follow",target:"campus-invalid",on:"yes"}));
+  const guest=await act("",{kind:"follow",target,on:"yes"});
+  assert.deepEqual(state(guest.key).affiliations,[]);
+  await act(guest.key,{kind:"campus",title:"UI College of Medicine Peoria",email:"test@example.org"});
+  assert.equal(state("").requests.length,0);
+  const {key}=await act(guest.key,{kind:"register",handle:"maptester",password:"only-for-local-testing"});
+  assert.deepEqual(state(key).following,[target]);
+  assert.equal(state(key).requests[0].kind,"campus");
+  await assert.rejects(act(key,{...a,visible:"on"}));
+  await assert.rejects(act(key,{...a,role:"Verified"}));
+  await act(key,a);
+  assert.equal(state(key).affiliations[0].visible,0);
+  const listed={kind:"profile",listed:"on",about:"Music"};
+  await act(key,listed);
+  const members=()=>explore(new URL("http://localhost/explore?tab=members"),state("")).body;
+  assert.doesNotMatch(members(),/Peoria/);
+  await act(key,{...a,visible:"on"});
+  assert.match(members(),/Student · UIC · Peoria · Self-reported/);
+  await act(key,{kind:"profile"});
+  await act(key,listed);
+  assert.doesNotMatch(members(),/Peoria/);
+  await act(key,{...a,kind:"remove-affiliation"});
+  assert.deepEqual(state(key).affiliations,[]);
+  await act(key,{kind:"follow",target,on:"no"});
+  assert.deepEqual(state(key).following,[]);
 });
 
 test("library privacy, opt-in discovery, account transfer and unfollow",async t=>{
@@ -81,12 +160,12 @@ test("public pages, assets and internal links return successful responses",async
   await once(server,"listening");
   const base="http://127.0.0.1:"+server.address().port;
   const get=path=>fetch(base+path);
-  const urls=new Set(["/","/explore","/people","/journal","/library","/about","/share","/support/impactarc","/explore?view=list","/?view=list",...projects.map(p=>"/projects/"+p.id),...people.map(p=>"/people/"+p.id)]);
+  const urls=new Set(["/","/map","/map?view=list","/map?campus=uiuc","/map?campus=peoria","/request-campus","/explore","/people","/journal","/library","/about","/share","/support/impactarc","/explore?view=list","/?view=list",...projects.map(p=>"/projects/"+p.id),...people.map(p=>"/people/"+p.id)]);
   for(const path of [...urls]){
     const r=await get(path);
     assert.equal(r.status,200,path);
     const html=await r.text();
-    assert.ok(!html.includes('href="/map'));
+    assert.ok(html.includes('href="/map'));
     for(const match of html.matchAll(/(?:href|src)="(\/[^"]+)"/g))urls.add(match[1].replaceAll("&amp;","&"));
   }
   for(const path of urls){
@@ -94,7 +173,7 @@ test("public pages, assets and internal links return successful responses",async
     await r.arrayBuffer();
     assert.equal(r.status,200,path);
   }
-  for(const path of ["/map","/join/brain","/about/missing","/data/impactarc.sqlite","/src/store.js"])assert.equal((await get(path)).status,404);
+  for(const path of ["/map?campus=missing","/join/brain","/about/missing","/data/impactarc.sqlite","/src/store.js"])assert.equal((await get(path)).status,404);
   assert.ok(!(await (await get("/explore?q=%22%3E%3Cscript%3E")).text()).includes('"><script>'));
   const payload={method:"POST",body:JSON.stringify({kind:"follow",target:"elena",on:"yes"})};
   assert.equal((await get("/action")).status,405);

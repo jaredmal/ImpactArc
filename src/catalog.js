@@ -1,42 +1,51 @@
 // Fictional pilot content only. Never imply enrollment, appointments or gifts are confirmed.
-export const campus = "University of Illinois Urbana-Champaign";
+import {site} from "./campuses.js";
+export const campus = site("uiuc").name;
 export const people = [
   {
+    sites:["uiuc"],
     id:"elena",name:"Dr. Elena Vargas",role:"Researcher",field:"Music Performance",
     question:"What makes two notes swing?",accent:"swing",
     bio:"I listen to the way improvisers make a melody their own. My work brings performance, timing and local music history together."
   },
   {
+    sites:["uiuc"],
     id:"theo",name:"Theo Park",role:"Student",field:"History",
     question:"What can a photograph leave out?",accent:"leave out",
     bio:"I work with oral histories and neighborhood archives. I’m learning how to pair a memory with an image without losing the voice behind it."
   },
   {
+    sites:["uiuc"],
     id:"simone",name:"Dr. Simone Gray",role:"Researcher",field:"Astronomy",
     question:"Where do new stars begin?",accent:"new stars",
     bio:"I compare telescope images across wavelengths to see what dust can hide. I like helping students spot the clues that deserve another look."
   },
   {
+    sites:["uiuc"],
     id:"leo",name:"Leo Hart",role:"Student",field:"Urban Planning",
     question:"Who sets the pace of a city?",accent:"pace",
     bio:"I walk neighborhood routes to document barriers to everyday movement. I want to learn how street design can reflect more people’s needs."
   },
   {
+    sites:["uiuc"],
     id: "maya", name: "Dr. Maya Chen", role: "Researcher", field: "Environmental Engineering",
     question: "How do we catch what we can’t see in water?", accent: "can’t see",
     bio: "I study how water moves through thin membranes. My favorite part is taking a question from the river back to the lab."
   },
   {
+    sites:["uiuc"],
     id: "james", name: "Dr. James Ellis", role: "Researcher", field: "Bioengineering",
     question: "How does a hand know how hard to hold on?", accent: "hold on",
     bio: "I build tools to study how nerves and hands communicate. I work with students who like to take machines apart and put them back together."
   },
   {
+    sites:["uiuc"],
     id: "nia", name: "Nia Brooks", role: "Student", field: "Natural Resources & Environmental Sciences",
     question: "What can a field tell us about a river?", accent: "a river",
     bio: "I compare stream surveys with changes in the landscape. I’m learning how to read aerial images and collect consistent field notes."
   },
   {
+    sites:["uiuc"],
     id: "ravi", name: "Ravi Patel", role: "Student", field: "Computer Engineering",
     question: "Can we build a sense of touch?", accent: "touch",
     bio: "I work on sensors, image annotation and small experiments. I want to learn how our lab prototypes behave outside a controlled setting."
@@ -45,6 +54,7 @@ export const people = [
 
 export const projects = [
   {
+    sites:["uiuc"], department:"Music", mode:"Remote", subjects:["Arts & humanities"],
     id:"music",topic:"Music",area:"Arts",title:"What makes a jazz solo swing?",
     alt:"Gold saxophone keys against a vivid blue background",team:["elena","theo"],
     tags:"art rhythm music performance sound improvisation jazz culture listening humanities audio",
@@ -57,6 +67,7 @@ export const projects = [
     need:"Recording sessions and artist stipends",related:"history"
   },
   {
+    sites:["uiuc"], department:"Urban planning", mode:"In person", subjects:["Society & policy"],
     id:"streets",topic:"Urban studies",area:"Social sciences",title:"Who has time to cross?",
     alt:"People crossing broad white stripes in low afternoon sunlight",team:["leo","theo"],
     tags:"urban planning cities walkability accessibility public policy social science mobility community transportation economics",
@@ -69,9 +80,10 @@ export const projects = [
     need:"Accessible route surveys and community workshops",related:"history"
   },
   {
+    sites:["uiuc"], department:"Astronomy", mode:"Remote", subjects:["Space & physics", "Computing"],
     id:"space",topic:"Astronomy",area:"Physical sciences",title:"Finding the birthplaces of stars",
     alt:"A bright red and violet nebula against a star field",team:["simone","ravi"],
-    tags:"physics mathematics astronomy data science telescope computer science astrophysics space stars galaxies machine learning",
+    tags:"physics mathematics astronomy data science telescope computer science astrophysics space stars galaxies machine learning ai artificial intelligence",
     intro:"We’re comparing images of gas and dust to find regions where stars might be forming.",
     question:"What hides behind a cloud of dust?",
     story:"A dark patch in a sky survey might be a gap, or it might be dust blocking the light behind it. Looking at the same region in different wavelengths can change the picture.",
@@ -81,6 +93,7 @@ export const projects = [
     need:"Observing time and student analysis workshops",related:"brain"
   },
   {
+    sites:["uiuc"], department:"History", mode:"Hybrid", subjects:["Arts & humanities", "Society & policy"],
     id:"history",topic:"Public history",area:"Humanities",title:"Main Street, in living memory",
     alt:"A historic street photograph aligned with the present-day view",team:["theo","elena"],
     tags:"history humanities neighborhood migration community language oral histories storytelling archive photography literature memory public art",
@@ -93,6 +106,7 @@ export const projects = [
     need:"Archiving materials and transcription support",related:"streets"
   },
   {
+    sites:["uiuc"], department:"Environmental engineering", mode:"In person", subjects:["Engineering", "Environment"],
     id: "water", topic: "Water quality", area: "Environment", title: "A better filter for clean water",
     alt: "Sunlight through a flask of water held in a blue glove", team: ["maya","ravi"],
     tags: "drinking water membrane filtration pollutants clean water chemistry lab",
@@ -105,6 +119,7 @@ export const projects = [
     need: "Additional filter samples and water quality testing supplies", related: "algae"
   },
   {
+    sites:["uiuc"], department:"Natural resources", mode:"", subjects:["Environment", "Biology"],
     id: "algae", topic: "Ecology", area: "Environment", title: "Tracking algae from above",
     alt: "Lime green ribbons on a lake seen from above", team: ["maya","nia"],
     tags: "clean water water quality lake satellite remote sensing field algae blooms",
@@ -116,6 +131,7 @@ export const projects = [
     need: "Field sampling kits and access to aerial imagery", related: "shells"
   },
   {
+    sites:["uiuc"], department:"Natural resources", mode:"Remote", subjects:["Biology", "Environment"],
     id: "shells", topic: "River health", area: "Environment", title: "What mussels can tell us",
     alt: "Brown freshwater mussel shells with iridescent interiors", team: ["maya","nia"],
     tags: "clean water freshwater rivers biology ecology field stream monitoring",
@@ -128,6 +144,7 @@ export const projects = [
     need: "Archival scanning and field documentation", related: "water"
   },
   {
+    sites:["uiuc"], department:"Crop sciences", mode:"Hybrid", subjects:["Agriculture", "Environment"],
     id: "farm", topic: "Agriculture", area: "Food systems", title: "A soil that holds on to rain",
     alt: "Green research plots and farm buildings in the Illinois landscape", team: ["nia","maya"],
     tags: "food sustainability climate soil agriculture drought farming crops rainfall",
@@ -140,6 +157,7 @@ export const projects = [
     need: "Soil probes and sensor maintenance", related: "wing"
   },
   {
+    sites:["uiuc"], department:"Bioengineering", mode:"In person", subjects:["Engineering", "Health", "Computing"],
     id: "hand", topic: "Robotics", area: "Engineering", title: "A gentler robotic grip",
     alt: "A jointed robotic hand against bright yellow", team: ["james","ravi"],
     tags: "robotics engineering grip touch sensor feedback design computing prosthetics",
@@ -152,6 +170,7 @@ export const projects = [
     need: "Replacement sensors and prototyping materials", related: "brain"
   },
   {
+    sites:["uiuc"], department:"Natural resources", mode:"", subjects:["Biology", "Environment"],
     id: "wing", topic: "Biodiversity", area: "Environment", title: "Rest stops for monarchs",
     alt: "The orange scales and black veins of a monarch wing", team: ["nia"],
     tags: "butterfly insects monarch pollinators migration prairie ecology biology",
@@ -163,6 +182,7 @@ export const projects = [
     need: "Prairie monitoring supplies", related: "farm"
   },
   {
+    sites:["uiuc"], department:"Bioengineering", mode:"", subjects:["Biology", "Health"],
     id: "brain", topic: "Neuroscience", area: "Health", title: "How neurons share a signal",
     alt: "Illustration of bright branching neurons on a deep blue background", team: ["james","ravi"],
     tags: "brain neuroscience neural networks signal biology imaging cells nerves",
@@ -180,22 +200,25 @@ export const project = id => projects.find(p => p.id === id);
 export const person = id => people.find(p => p.id === id);
 export const workBy = id => projects.filter(p => p.team.includes(id));
 
-export function search({ q = "", tab = "projects", topic = "", open = false }) {
-  const words = q.toLowerCase().trim().split(/\s+/);
+export const subjects = [...new Set(projects.flatMap(p=>p.subjects))].sort();
+export const departments = [...new Set(projects.map(p=>p.department))].sort();
+export const modes = [...new Set(projects.map(p=>p.mode).filter(Boolean))].sort();
+
+export function search({q="",tab="projects",topic="",open=false,campus="",subject="",department="",mode=""} = {}) {
+  const words=q.toLowerCase().trim().split(/\s+/).map(w=>w==="bio"?"biology":w);
   const matches = values => {
     const text = values.join(" ").toLowerCase();
-    return words.every(word => text.includes(word));
+    const tokens = text.split(/[^\p{L}\p{N}]+/u);
+    return words.every(w=>/^[a-z0-9]{1,3}$/.test(w)?tokens.includes(w):text.includes(w));
   };
-  const eligible = projects.filter(p => (!open || p.role) && (!topic || topic === p.topic));
-  const terms = p => [p.title,p.tags,p.area,p.topic,p.intro,p.role,p.task,...p.team.map(id => person(id).name)];
-  if (tab === "projects") return eligible.filter(p => matches(terms(p)));
-  return people.filter(a => {
-    const work = eligible.filter(p => p.team.includes(a.id));
-    return tab === a.role.toLowerCase()+"s" && work.some(p =>
-      matches([a.name,a.field,a.question,a.bio,p.title,p.topic,p.tags,p.role]));
-  });
+  const eligible = projects.filter(p => (!open || p.role) && (!topic || topic===p.topic)
+    && (!campus || p.sites.includes(campus)) && (!subject || p.subjects.includes(subject))
+    && (!department || department===p.department) && (!mode || mode===p.mode));
+  const terms = p => [p.title,p.tags,p.area,p.topic,p.intro,p.role,p.task,p.department,p.mode,...p.subjects];
+  if (tab === "projects") return eligible.filter(p=>matches([...terms(p),...p.team.map(id=>person(id).name)]));
+  return people.filter(a=>tab===a.role.toLowerCase()+"s" && (!campus || a.sites.includes(campus))
+    && eligible.some(p=>p.team.includes(a.id) && matches([a.name,a.field,a.question,a.bio,...terms(p)])));
 }
-
 // Artwork for the opening composition. Visitors can always select a different print.
 export const openingFeature = "water";
 export function featureIndex(id){

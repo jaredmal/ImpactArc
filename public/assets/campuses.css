@@ -1,0 +1,190 @@
+/* Campus discovery, using the same scale and palette as Explore. */
+@media(min-width:801px){
+  .subhead p{font-size:1.82vw;max-width:73vw;text-wrap:balance}
+  .links{gap:2.7vw}
+}
+.map-page{margin-top:1.5vw}
+.map-title,.map-fields,.map-query,.place,.map-help,.map-team{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem
+}
+.map-title{margin-bottom:1.75vw;align-items:baseline}
+.map-title h1{font-size:clamp(56px,7.65vw,180px);margin-left:-.04em}
+.map-title .switch{gap:1.5rem}
+.map-fields{border-block:1.5px solid;gap:2vw;padding:.6rem 0}
+.map-fields>*{min-height:44px}
+.map-fields label,.map-fields button,.map-query input{font-size:max(16px,1rem)}
+.map-fields label{font-size:0;margin:0;flex:0 1 auto}
+.map-fields select{margin:0;border:none;font-weight:700;letter-spacing:-.025em;min-height:44px;cursor:pointer;padding:0 .4em 0 0;font-size:max(16px,1rem)}
+.map-fields button{display:flex;align-items:center;gap:.4rem}
+.map-query{min-width:0;flex:1;gap:.7rem;border-right:1px solid var(--line);padding-right:1em}
+.map-query input{flex:1;min-width:0;width:100%;letter-spacing:-.025em}
+.map-query input::placeholder{color:var(--slate);opacity:1}
+.map-query button{min-height:44px}
+.map-query svg{height:1.4em;width:1.4em}
+.map-page .active-filter{margin:1rem 0 .5rem;flex-wrap:wrap;color:var(--slate);font-size:max(.9rem,15px)}
+.map-page .active-filter a{color:var(--blue)}
+.map-page .filters{margin:0}
+.atlas-layout{display:grid;grid-template-columns:1.27fr 1fr;gap:3.4vw;margin:2vw 0 var(--space)}
+.directory-only{display:block}
+.atlas{
+  position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+  background-color:#dcecff;
+  background-image:linear-gradient(#a3c3ff38 1px,transparent 1px),linear-gradient(90deg,#a3c3ff38 1px,transparent 1px),radial-gradient(ellipse at 42% 30%,#fbffff 2%,transparent 75%);
+  background-size:3.4vw 3.4vw,3.4vw 3.4vw,100% 100%;background-position:center
+}
+.map-board{width:100%;aspect-ratio:680/570;position:relative;container-type:inline-size;view-transition-name:illinois-map}
+.terrain{position:absolute;inset:0;width:100%;height:100%;vertical-align:top;filter:drop-shadow(0 2.3cqw 2.5cqw #263d962b)}
+.rockford,.at-rockford{--x:51.3%;--y:12.1%}
+.chicago,.at-chicago{--x:65.7%;--y:18.6%}
+.peoria,.at-peoria{--x:46.3%;--y:36.45%}
+.uiuc,.at-uiuc{--x:59.78%;--y:45.38%}
+.springfield,.at-springfield{--x:45.75%;--y:50.22%}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;
+  width:max(44px,6cqw);height:max(44px,6cqw);font-size:clamp(14px,3cqw,46px);line-height:1.1}
+.pin span{position:absolute;display:flex;flex-direction:column;align-items:start;justify-content:center;left:calc(50% + 3cqw);min-height:44px;
+  text-shadow:0 0 4px white,0 0 7px #fff;white-space:nowrap;letter-spacing:-.035em}
+.pin:is(.rockford,.peoria,.springfield) span{left:auto;right:calc(50% + 3cqw);align-items:end}
+.pin b{font-size:max(10px,1.85cqw);letter-spacing:.11em;text-transform:uppercase;margin-top:.4em}
+.pin .dot{width:max(14px,2.65cqw);aspect-ratio:1;border:solid max(2px,.37cqw) currentColor;border-radius:50%;background:white;box-shadow:0 0 0 .65cqw #ffffff8a;transition:transform .2s}
+.pilot-pin{color:var(--blue);font-size:clamp(15px,3.6cqw,52px)}
+.pilot-pin .dot,.detail .dot{background:var(--blue);border-color:white;width:max(19px,3.7cqw);box-shadow:0 0 0 1.25cqw #1717f538,0 0 0 2.5cqw #1717f51a}
+.pilot-pin span{left:calc(50% + 4.2cqw)}
+.pin.highlight,.place.highlight{color:var(--blue)}
+.pin.highlight .dot{transform:scale(1.25);background:var(--blue);border-color:white}
+.pin.highlight span{text-decoration:underline;text-underline-offset:.15em}
+.pin:focus-visible{outline:none}
+.pin:focus-visible span{outline:3px solid;outline-offset:4px}
+.pin.no-results .dot{box-shadow:none}
+.map-key,.north{position:absolute;font-weight:700;font-size:clamp(12px,1vw,20px)}
+.north{left:4%;top:5%;text-align:center}
+.north svg{display:block;width:1.4em;height:2em}
+.map-key{display:flex;flex-direction:column;gap:.45em;left:4%;bottom:5%}
+.map-key span{display:flex;gap:.6em;align-items:center}
+.map-key span:before{content:"";background:white;width:.65em;aspect-ratio:1;border-radius:50%;border:2px solid}
+.map-key span:first-child:before{border-color:var(--blue);background:var(--blue)}
+.directory{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.place{flex:1;border-bottom:1px solid var(--line);padding-block:.9rem;gap:.45rem}
+.place:first-child{padding-top:0}
+.place h2{font-size:clamp(24px,2.55vw,70px);letter-spacing:-.045em}
+.place h2 svg{width:.83em;height:.83em;vertical-align:-.02em}
+.place p,.map-help{color:var(--slate);font-weight:400;letter-spacing:-.015em;font-size:max(14px,.85rem)}
+.place p{margin-top:.38em}
+.is-pilot p{color:var(--blue);font-weight:700}
+.mini-prints{display:flex;isolation:isolate;align-items:center;padding-right:.3em}
+.mini-prints img{width:4vw;aspect-ratio:.82;border:2px solid var(--paper);transform:rotate(-10deg)}
+.mini-prints img+img{margin-left:-1.65vw;transform:rotate(2deg)}
+.mini-prints img:nth-child(3){transform:rotate(12deg)}
+.map-help{padding-top:1rem;flex-wrap:wrap;gap:.5rem}
+.matches{scroll-margin-top:1.5rem}
+.matches .toolbar{margin-top:0}
+.grouping{display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(.6rem,2vw,2rem);color:var(--slate);margin:-.7rem 0 1rem;font-size:max(14px,.9rem)}
+.grouping a{display:flex;align-items:center;min-height:44px;color:var(--ink)}
+.grouping [aria-current]{color:var(--blue);text-decoration:underline;text-underline-offset:.25em}
+.research-group h2{font-size:clamp(26px,3vw,62px);border-bottom:1px solid;padding:.8em 0 .35em}
+.research-group h2 span{color:var(--blue);font-size:.58em;vertical-align:top}
+.map-credit{font-size:max(13px,.8rem);color:var(--slate)}
+.map-credit a{text-decoration:underline}
+.tag-editor .row{flex-wrap:wrap}
+.matches .tabs span{font-size:.62em;color:var(--slate);margin-left:.38em}
+.matches .switch{font-size:1rem}
+.matches>.muted{margin-block:2.5rem}
+.campus-page .back{gap:.4em}
+.campus-head{display:grid;grid-template-columns:29% 1fr;gap:3vw;align-items:center;margin:1.3rem 0 2.5vw}
+.campus-head h1{font-size:6.45vw;margin:.2em 0 .15em}
+.campus-head p{color:var(--slate)}
+.campus-head .actions{margin-top:1em}
+.campus-head .mark{padding:.4em .85em;background:var(--blue);color:white}
+.campus-head .mark:hover{background:var(--ink)}
+.campus-head .mark svg{color:white}
+.detail{height:100%;max-height:23vw}
+.detail .map-board{transform-origin:var(--x) var(--y);transform:translate(calc(50% - var(--x)),calc(50% - var(--y))) scale(1.95)}
+.detail .dot{border-width:1.5px}
+.campus-page .matches{margin-top:2vw}
+.guide-body{display:grid;grid-template-columns:1.3fr 1fr;gap:7vw;border-top:1.5px solid;padding-top:2rem}
+.guide-body p,.map-team p{margin-block:1rem;max-width:54ch}
+.guide-body .link{display:block;width:fit-content;margin:1rem 0}
+.map-team{justify-content:start;align-items:start;gap:3vw;border-top:1px solid;padding:2rem 0 3rem}
+.map-team img{width:7vw}
+.tag-editor{margin-top:2rem}
+.tag-editor>form{max-width:36rem;background:white;padding:1.3rem}
+.tag-editor .row{justify-content:start}
+.tag-editor .row form{padding:0}
+.tag-editor .row p{margin:0}
+@media(min-width:801px) and (max-width:1120px){
+  .mini-prints img:nth-child(3){display:none}
+  .place{padding-block:.75rem}
+  .map-help{display:block}
+  .map-help .link{display:block;margin-top:.3rem}
+  .matches .tabs,.results .tabs,.results .switch{gap:1.45vw;font-size:17px}
+}
+@media(max-width:800px){
+  .map-title{margin-block:1.2rem}
+  .map-title h1{font-size:8vw}
+  .map-fields{flex-wrap:wrap;gap:.4rem 1rem}
+  .map-query{flex-basis:100%;border:0;border-bottom:1px solid var(--line)}
+  .map-fields label{margin-right:auto}
+  .map-fields select{max-width:32vw}
+  .map-fields .primary{padding:.5rem .8rem}
+  .map-fields{padding:.2rem 0 .5rem}
+  .atlas-layout{display:block;margin-top:1rem}
+  .atlas{background-size:7vw 7vw,7vw 7vw,100% 100%}
+  .atlas-layout .atlas{margin:0 auto 1.5rem}
+  .map-board{max-width:580px}
+  .mini-prints img{width:9vw}
+  .mini-prints img+img{margin-left:-3.4vw}
+  .place h2{font-size:5.2vw}
+  .campus-head{grid-template-columns:25% 1fr}
+  .campus-head h1{font-size:6.4vw}
+  .campus-head .actions{font-size:16px}
+  .detail{max-height:34vw}
+  .detail .map-board{transform:translate(calc(50% - var(--x)),calc(50% - var(--y))) scale(1.65)}
+  .guide-body{grid-template-columns:1fr}
+  .matches .switch{justify-content:space-between}
+  .matches .tabs{width:100%}
+}
+@media(max-width:660px){
+  .map-title{align-items:center}
+  .map-title h1{font-size:10vw}
+  .map-title h1 em{display:block}
+  .map-title .switch{gap:1rem}
+  .map-fields{gap:.4rem .6rem}
+  .map-fields select{max-width:36vw;font-size:15px}
+  .map-fields button{font-size:15px}
+  .map-fields .primary{padding:.5rem}
+  .map-query input{font-size:16px}
+  .atlas-layout .atlas{margin-inline:calc(-1 * var(--pad))}
+  .pin span{left:calc(50% + 4.5cqw)}
+  .pin:is(.rockford,.peoria,.springfield) span{right:calc(50% + 4.5cqw)}
+  .pilot-pin span{left:calc(50% + 5.2cqw);white-space:normal;width:8em}
+  .map-key{font-size:11px}
+  .place h2{font-size:6.5vw}
+  .mini-prints img{width:10.5vw}
+  .mini-prints img+img{margin-left:-4.8vw}
+  .map-page .heading h2{font-size:8vw}
+  .map-page .heading .link{display:none}
+  .matches .tabs{gap:.8rem}
+  .matches .tabs span{font-size:.7em}
+  .campus-head{display:block;position:relative;margin:1rem 0 1.5rem}
+  .campus-head h1{font-size:9.55vw;margin:.5em 0 .35em}
+  .campus-head small{max-width:70%}
+  .campus-head .actions{gap:.8rem;justify-content:start}
+  .detail{position:absolute;top:-.9rem;right:0;height:3rem;width:4rem}
+  .detail .dot{width:9px}
+  .detail .map-board{transform:translate(calc(50% - var(--x)),calc(50% - var(--y))) scale(1.42)}
+  .campus-page .matches{margin-top:.8rem}
+  .guide-body{padding-top:1.2rem;gap:1.5rem}
+  .map-team img{width:14vw}
+  .map-team{flex-direction:column}
+}
+@media(max-width:370px){
+  .map-fields select{max-width:33vw}
+  .map-fields{gap:.3rem}
+  .matches .tabs{gap:.55rem;font-size:14px}
+  .map-title .switch{gap:.65rem;font-size:15px}
+  .pilot-pin span{width:7.4em}
+}
+@media(prefers-reduced-motion:no-preference){
+  @view-transition {navigation:auto}
+  ::view-transition-group(illinois-map){animation-duration:.52s;animation-timing-function:cubic-bezier(.2,.68,.25,1)}
+  ::view-transition-group(root){animation-duration:.18s}
+}

@@ -1,6 +1,10 @@
 # Open Studio visual review
 
-The browser review passed for the four primary compositions below. The source studies are external design references. The website renders live text, navigation, imagery and controls. The campus map is deferred and Journal takes its navigation slot.
+The browser review passed for the four primary compositions below. The source studies are external design references. The website renders live text, navigation, imagery and controls. The updated navigation includes Map and Journal. The opening gallery keeps water in the center, with a new mission line covering multiple fields.
+
+## Campus map review
+
+Checked the statewide map at 320, 390 and 820 CSS pixels and on desktop. At phone widths the directory follows the map, and Urbana-Champaign wraps to two lines. On desktop, the directory sits beside the map. The UIUC preview has the only filled pilot marker. Selecting Peoria opens a campus guide. Selecting Agriculture at UIUC, opening the soil project and returning to the map preserved both campus and subject.
 
 ## Comparison setup
 
