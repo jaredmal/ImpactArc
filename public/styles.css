@@ -59,30 +59,33 @@ main,header,footer{padding-inline:var(--pad)}
 .switch{gap:2.55vw;font-size:clamp(16px,1.72vw,40px)}
 .switch a,.switch button{gap:.39em}
 .switch svg{width:1.3em;height:1.3em}
-/* Match the square source art. Tilt whole prints instead of slicing the image. */
+/* The center stays large. Each pair steps down toward the edges of the wheel. */
 #carousel{margin-inline:calc(-1 * var(--pad));container-type:inline-size;overflow:clip}
-.stage{
-  --center:clamp(23cqw,42vh,26cqw);
-  --near:calc(13.5cqw + .375 * var(--center));
-  position:relative;height:var(--center);touch-action:pan-y;
-}
+.stage{position:relative;height:clamp(24cqw,44vh,31.65cqw);touch-action:pan-y}
 .print{
-  --side:1;--shift:0px;--tilt:0deg;--turn:0deg;
-  display:block;position:absolute;left:50%;top:50%;width:var(--center);aspect-ratio:1;
-  transform:translate(-50%,-50%) translateX(calc(var(--side) * var(--shift)))
-    perspective(85cqw) rotateZ(calc(var(--side) * var(--tilt))) rotateY(calc(var(--side) * var(--turn)));
-  transition:transform .32s ease-out,width .32s ease-out,filter .2s;
+  --side:1;--shift:0px;
+  display:block;position:absolute;left:50%;top:0;width:31.65cqw;height:100%;
+  transform:translateX(calc(-50% + var(--side) * var(--shift)));
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+  transition:transform .32s ease-out,width .32s ease-out,top .32s ease-out,
+    height .32s ease-out,clip-path .32s ease-out,filter .2s;
 }
-.print img{height:100%;object-fit:contain}
+.print img{height:100%;object-fit:cover}
+/* Keep the rim of the flask in frame when the center is wider than it is tall. */
+.print[data-id="water"] img{object-position:50% 0%}
 .print:hover{filter:brightness(.95)}
 .print:focus-visible{outline-offset:-4px}
 .print[data-offset^="-"]{--side:-1}
 .print[data-offset="-1"],.print[data-offset="1"]{
-  width:17.5cqw;--shift:var(--near);--tilt:5deg;--turn:20deg;
+  width:20.57cqw;--shift:27.38cqw;top:8%;height:87%;
 }
+.print[data-offset="-1"]{clip-path:polygon(0 13%,98% 0,100% 94%,11% 100%)}
+.print[data-offset="1"]{clip-path:polygon(2% 0,100% 13%,89% 100%,0 94%)}
 .print[data-offset="-2"],.print[data-offset="2"]{
-  width:14.5cqw;--shift:40.7cqw;--tilt:8deg;--turn:24deg;
+  width:21.2cqw;--shift:48.74cqw;top:20%;height:80%;
 }
+.print[data-offset="-2"]{clip-path:polygon(0 14%,87% 0,100% 94%,0 100%)}
+.print[data-offset="2"]{clip-path:polygon(13% 0,100% 14%,100% 100%,0 94%)}
 .caption{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:center;margin:2.25vw auto 0;width:72.5%}
 .caption h2{font-size:3.15vw;letter-spacing:-.04em;margin:.32em 0 .15em;-webkit-text-stroke:.018em}
 .caption small{font-size:max(12px,1.27vw);white-space:pre-wrap}
@@ -273,8 +276,9 @@ footer .brand{display:flex;font-size:1.7rem}
   .hero>h1 em{display:block}
   .subhead{display:block;margin:1.2rem 0 .8rem;font-size:19px;line-height:1.25;letter-spacing:-.025em}
   .subhead .switch{margin-top:.65rem}
-  .stage{--center:50cqw;--near:37.5cqw}
-  .print[data-offset="-1"],.print[data-offset="1"]{width:19cqw}
+  .stage{height:66cqw}
+  .print{width:66cqw}
+  .print[data-offset="-1"],.print[data-offset="1"]{width:41.6cqw;--shift:56.76cqw}
   .print[data-offset="-2"],.print[data-offset="2"]{visibility:hidden}
   .caption{width:calc(100% - 24px);gap:4px;margin-top:1.15rem}
   .caption h2{font-size:clamp(21px,5.9vw,34px);margin:.4em 0}

@@ -44,28 +44,37 @@ try{
       }
     }
   }
-  // A short laptop viewport used to crop the center and push both end prints off screen.
+  // Only the outer previews should bleed. Each step away from center must drop lower.
   const checkGallery=async width=>{
     const layout=await p.locator(".stage").evaluate(stage=>{
       const bounds=stage.getBoundingClientRect();
       const frames=[...stage.querySelectorAll(".print:not([hidden])")]
         .filter(el=>getComputedStyle(el).visibility==="visible")
         .sort((a,b)=>a.dataset.offset-b.dataset.offset);
-      let edge=bounds.left;
       return frames.map(el=>{
         const img=el.querySelector("img");
         const rect=img.getBoundingClientRect();
-        const fits=rect.left>=edge-.5 && rect.right<=bounds.right+.5 &&
-          rect.top>=bounds.top-.5 && rect.bottom<=bounds.bottom+.5 &&
-          rect.width>0 && rect.height>0 && getComputedStyle(el).clipPath==="none" &&
-          getComputedStyle(img).objectFit==="contain";
-        edge=rect.right;
-        return {id:el.dataset.id,fits};
+        const visible=Math.min(rect.right,bounds.right)-Math.max(rect.left,bounds.left);
+        return {id:el.dataset.id,width:rect.width/bounds.width,visible:visible/bounds.width,
+          left:rect.left,right:rect.right,top:rect.top,mid:rect.top+rect.height/2,
+          bottom:rect.bottom,position:getComputedStyle(img).objectPosition};
       });
     });
-    assert.equal(layout.length,width<=660?3:5);
-    assert.ok(layout.every(frame=>frame.fits),JSON.stringify({width,layout}));
-    return layout[Math.floor(layout.length/2)].id;
+    const mobile=width<=660;
+    assert.equal(layout.length,mobile?3:5);
+    const middle=Math.floor(layout.length/2);
+    const active=layout[middle];
+    assert.ok(active.width>=(mobile ? .65 : .31) && active.visible===active.width);
+    if(active.id==="water")assert.equal(active.position,"50% 0%");
+    for(const [i,frame] of layout.entries()){
+      if(i===middle)continue;
+      const inner=layout[i+(i<middle?1:-1)];
+      assert.ok(frame.top>inner.top && frame.mid>inner.mid && frame.bottom<=active.bottom+1);
+      assert.ok(i<middle?frame.right<inner.left:frame.left>inner.right);
+      if(i===0||i===layout.length-1)assert.ok(frame.visible>.10 && frame.visible<frame.width);
+      else assert.equal(frame.visible,frame.width);
+    }
+    return active.id;
   };
   for(const [width,height] of [[320,640],[390,844],[660,800],[661,800],[1024,582],[1440,818],[2048,1164],[1920,800]]){
     await p.setViewportSize({width,height});
@@ -76,7 +85,9 @@ try{
       const seen=new Set();
       for(let i=0;i<projects.length;i++){
         await p.click("#next");
-        seen.add(await checkGallery(width));
+        const id=await checkGallery(width);
+        seen.add(id);
+        if(width===1440&&id==="farm")await p.screenshot({path:"test-results/gallery-farm.png"});
       }
       assert.equal(seen.size,projects.length);
     }
