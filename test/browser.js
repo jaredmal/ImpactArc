@@ -44,6 +44,44 @@ try{
       }
     }
   }
+  // A short laptop viewport used to crop the center and push both end prints off screen.
+  const checkGallery=async width=>{
+    const layout=await p.locator(".stage").evaluate(stage=>{
+      const bounds=stage.getBoundingClientRect();
+      const frames=[...stage.querySelectorAll(".print:not([hidden])")]
+        .filter(el=>getComputedStyle(el).visibility==="visible")
+        .sort((a,b)=>a.dataset.offset-b.dataset.offset);
+      let edge=bounds.left;
+      return frames.map(el=>{
+        const img=el.querySelector("img");
+        const rect=img.getBoundingClientRect();
+        const fits=rect.left>=edge-.5 && rect.right<=bounds.right+.5 &&
+          rect.top>=bounds.top-.5 && rect.bottom<=bounds.bottom+.5 &&
+          rect.width>0 && rect.height>0 && getComputedStyle(el).clipPath==="none" &&
+          getComputedStyle(img).objectFit==="contain";
+        edge=rect.right;
+        return {id:el.dataset.id,fits};
+      });
+    });
+    assert.equal(layout.length,width<=660?3:5);
+    assert.ok(layout.every(frame=>frame.fits),JSON.stringify({width,layout}));
+    return layout[Math.floor(layout.length/2)].id;
+  };
+  for(const [width,height] of [[320,640],[390,844],[660,800],[661,800],[1024,582],[1440,818],[2048,1164],[1920,800]]){
+    await p.setViewportSize({width,height});
+    await open("/");
+    assert.equal(await checkGallery(width),"water");
+    if(width===1440)await p.screenshot({path:"test-results/gallery-laptop.png"});
+    if(width===1440||width===390){
+      const seen=new Set();
+      for(let i=0;i<projects.length;i++){
+        await p.click("#next");
+        seen.add(await checkGallery(width));
+      }
+      assert.equal(seen.size,projects.length);
+    }
+  }
+  await p.setViewportSize({width:1366,height:844});
   await open("/");
   assert.equal(await p.locator(".spotlight,.campaign").count(),0);
   await open("/people");

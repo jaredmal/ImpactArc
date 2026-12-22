@@ -42,7 +42,7 @@ export function layout({title,body,section,description},metadata="",unread=0){
   <title>${esc(title)} · ImpactArc</title><meta name="description" content="${esc(description)}">
   ${metadata||'<meta name="robots" content="noindex,nofollow">'}
   <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link href="/styles.css?v=4" rel="stylesheet"><link href="/assets/campuses.css?v=2" rel="stylesheet"><link href="/assets/discovery.css" rel="stylesheet"><script defer src="/client.js?v=5"></script></head>
+  <link href="/styles.css?v=5" rel="stylesheet"><link href="/assets/campuses.css?v=2" rel="stylesheet"><link href="/assets/discovery.css?v=2" rel="stylesheet"><script defer src="/client.js?v=5"></script></head>
   <body><a href="#main" class="skip">Skip to content</a>
   <header><nav class="top">${brand}
   <div class="links" id="navigation">${nav}<a class="mobile" href="/share">Submit a project ${go}</a></div>
