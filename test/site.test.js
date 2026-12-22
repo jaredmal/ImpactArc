@@ -5,9 +5,10 @@ import {makeServer} from "../src/server.js";
 import {openStore} from "../src/store.js";
 import {projects,people,project,person,gallery,search,featureIndex,issue} from "../src/catalog.js";
 
-test("all fields are reachable and every project gets a turn",()=>{
+test("every field is reachable and the selected opening composition is stable",()=>{
   assert.deepEqual([...gallery].sort(),projects.map(p=>p.id).sort());
-  assert.equal(new Set(gallery.map((_,i)=>featureIndex(null,i*86400000))).size,gallery.length);
+  assert.deepEqual(gallery.slice(featureIndex(null)-2,featureIndex(null)+3),["wing","brain","water","farm","hand"]);
+  assert.equal(gallery[featureIndex("unknown")],"water");
   assert.equal(gallery[featureIndex("music")],"music");
   for(const p of projects){
     assert.ok(project(p.related));

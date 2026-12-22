@@ -112,7 +112,6 @@ for(const b of $$(".mark")){
         item.setAttribute("aria-pressed",String(on));
         item.setAttribute("aria-label",name);
         item.querySelector("span").textContent=name;
-        if(kind==="follow")item.querySelector("svg").toggleAttribute("hidden",on);
       }
       toast(message);
     }catch(error){toast(error.message);}

@@ -12,7 +12,7 @@ export const date = iso => new Date(iso+"T12:00:00Z").toLocaleDateString("en-US"
 export function mark(state,target,kind="follow",compact=false){
   const save=kind==="save", on=(save?state.saved:state.following).includes(target);
   const name=save?(on?"Saved":"Save"):(on?"Following":"Follow");
-  return `<button type="button" class="mark ${compact?'compact':''}" data-kind="${kind}" data-id="${target}" aria-label="${name}" aria-pressed="${on}">${icon(save?"Bookmark":on?"Check":"Plus")}<span>${name}</span></button>`;
+  return `<button type="button" class="mark ${compact?'compact':''}" data-kind="${kind}" data-id="${target}" aria-label="${name}" aria-pressed="${on}">${save?icon("Bookmark"):icon("Plus")+icon("Check")}<span>${name}</span></button>`;
 }
 export function card(p,state,context="",lazy=false){
   return `<article class="card">
@@ -37,7 +37,7 @@ export function layout({title,body,section,description}){
   <title>${esc(title)} · ImpactArc</title><meta name="description" content="${esc(description)}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link href="/styles.css" rel="stylesheet"><script defer src="/client.js"></script></head>
+  <link href="/styles.css?v=2" rel="stylesheet"><script defer src="/client.js?v=2"></script></head>
   <body><a href="#main" class="skip">Skip to content</a>
   <header><nav class="top">${brand}
   <div class="links" id="navigation">${nav}<a class="mobile" href="/share">Share a project ${go}</a></div>

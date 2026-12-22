@@ -14,7 +14,7 @@ Open [the local website](http://127.0.0.1:4173). The default database is `data/i
 
 ## Walk through the preview
 
-- Turn the gallery with the arrows, a swipe, or a side photograph. Switch to List for comparison. A featured project changes daily in UTC. Share a specific gallery selection with `/?feature=music`.
+- Turn the gallery with the arrows, a swipe, or a side photograph. Switch to List for comparison. The opening composition is fixed until a visitor selects a print. Change `openingFeature` to select a different cover. Share a specific gallery selection with `/?feature=music`.
 - Search for jazz, oral history, urban mobility, stars, robotics, or a person's name. Try the project, student and researcher tabs. Filters can narrow results to a topic or currently open roles.
 - Open a project, visit its team, follow a researcher and bookmark work. The library icon leads to Following, Saved, Requests and Account. Guest activity is linked to a private 30-day browser session. Optional accounts allow access on another device. Community listings show an unverified handle and introduction only after opt-in.
 - Review a sample join request, project submission or support inquiry. Pending requests can be withdrawn. The server stores these locally and never transfers money or forwards messages. Newsletter opt-ins are stored separately. Use test details only.
@@ -51,7 +51,7 @@ npx playwright install chromium
 node test/browser.js
 ```
 
-Browser evidence goes to `test-results/`. The six tested viewport widths range from 320 to 1488 pixels.
+Browser evidence goes to `test-results/`. The six configured viewport widths range from 320 to 1488 pixels.
 
 ## Before a public pilot
 

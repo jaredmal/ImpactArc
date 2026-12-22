@@ -68,7 +68,7 @@ export function makeServer(file) {
         const type=types[extname(url.pathname)];
         if(!type)return send(404,"Missing file");
         const data=await readFile(resolve(root,url.pathname.slice(1)));
-        res.setHeader("Cache-Control","public,max-age=3600");
+        res.setHeader("Cache-Control","public, no-cache");
         return send(200,data,type);
       }
       const result=render(url,store.state(key));

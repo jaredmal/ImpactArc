@@ -175,7 +175,7 @@ export const projects = [
   }
 ];
 
-export const gallery = ["wing","streets","brain","history","hand","farm","space","music","water","algae","shells"];
+export const gallery = ["wing","brain","water","farm","hand","music","history","algae","space","streets","shells"];
 export const project = id => projects.find(p => p.id === id);
 export const person = id => people.find(p => p.id === id);
 export const workBy = id => projects.filter(p => p.team.includes(id));
@@ -196,10 +196,11 @@ export function search({ q = "", tab = "projects", topic = "", open = false }) {
   });
 }
 
-// Stable through a visit. An explicit selection in the URL always wins.
-export function featureIndex(id,now=Date.now()){
-  const selected=gallery.indexOf(id);
-  return selected>=0?selected:Math.floor(now/86400000)%gallery.length;
+// Artwork for the opening composition. Visitors can always select a different print.
+export const openingFeature = "water";
+export function featureIndex(id){
+  const selected = gallery.indexOf(id);
+  return selected >= 0 ? selected : Math.max(0, gallery.indexOf(openingFeature));
 }
 
 export const issue = {

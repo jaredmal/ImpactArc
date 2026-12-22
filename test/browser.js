@@ -21,7 +21,7 @@ try{
     assert.equal(response.status(),200);
     await p.evaluate(()=>document.fonts.ready);
   };
-  const checks=["/?feature=music","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
+  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
   for(const width of [1488,390,320,768,1024,1366]){
     await p.setViewportSize({width,height:width===1488?1058:844});
     for(const [i,path] of checks.entries()){
