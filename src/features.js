@@ -1,3 +1,4 @@
+import {avatar} from "./avatars.js";
 import {project,projects,person,issue} from "./catalog.js";
 import {link,img,mark,card,update,go,page,share,byline} from "./ui.js";
 
@@ -17,7 +18,7 @@ export function spotlight(state,compact=false){
   const pick=weekly(),a=person(pick.id),p=project(pick.work);
   const href="/people/"+a.id;
   return `<section class="spotlight ${compact?"short":"band"}" aria-label="Featured researcher">
-    <a href="${href}" class="portrait">${img(a,"",!compact)}${compact?"":img(p,"inset",true)}</a>
+    <a href="${href}" class="portrait" aria-label="Meet ${a.name}">${avatar(a,"art")}${compact?"":img(p,"inset",true)}</a>
     <div><small>Researcher of the week · UIUC</small>
     <h2><a href="${href}">“${a.question.replace(a.accent,`<em>${a.accent}</em>`)}”</a></h2>
     <h3>${a.name}</h3><p>${a.field}</p>
@@ -31,7 +32,7 @@ export function peerIntro(a){
   if(!pick)return "";
   const peer=person(pick.peer);
   return `<section class="band pair handoff"><div><small>Across disciplines</small><h2>Another perspective</h2><p>${pick.why}</p></div>
-    <a class="row" href="/people/${peer.id}">${img(peer,"thumb",true)}<div><small>${peer.field}</small><h3>${peer.question}</h3><p>${peer.name}</p></div>${go}</a></section>`;
+    <a class="row" href="/people/${peer.id}">${avatar(peer,"thumb")}<div><small>${peer.field}</small><h3>${peer.question}</h3><p>${peer.name}</p></div>${go}</a></section>`;
 }
 
 // This fixture is never a payable campaign. No donation destination exists in the preview.

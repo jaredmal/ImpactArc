@@ -21,7 +21,7 @@ try{
     assert.equal(response.status(),200);
     await p.evaluate(()=>document.fonts.ready);
   };
-  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus","/guides/hidden-stars","/guides/getting-started","/library?view=alerts","/explore?q=remote+astronomy+research",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
+  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus","/guides/hidden-stars","/guides/getting-started","/library?view=alerts","/explore?q=remote+astronomy+research",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id),"/map?tab=researchers","/explore?tab=students","/people?view=list"];
   for(const width of [1488,390,320,768,1024,1366]){
     await p.setViewportSize({width,height:width===1488?1058:844});
     for(const [i,path] of checks.entries()){
@@ -29,10 +29,17 @@ try{
       const bounds=await p.evaluate(()=>({
         width:document.documentElement.scrollWidth,
         broken:[...document.images].some(im=>im.complete&&im.naturalWidth===0),
+        clipped:[...document.querySelectorAll(".avatar b")].some(el=>{
+          if(!el.getClientRects().length)return false;
+          const box=el.parentElement.getBoundingClientRect();
+          const text=el.getBoundingClientRect();
+          return !text.width||!box.width||el.scrollWidth>el.clientWidth+1||text.left<box.left-1||text.right>box.right+1||
+            text.top<box.top-1||text.bottom>box.bottom+1;
+        }),
         hero:document.querySelector(".hero h1")?.scrollWidth
       }));
-      if(bounds.width>width+1||bounds.broken)errors.push({width,path,bounds});
-      if((width===1488||width===390)&&i<8){
+      if(bounds.width>width+1||bounds.broken||bounds.clipped)errors.push({width,path,bounds});
+      if((width===1488||width===390)&&(i<8||path==="/map?tab=researchers"||path==="/explore?tab=students")){
         await p.screenshot({path:`test-results/${width}-${i}.png`});
       }
     }

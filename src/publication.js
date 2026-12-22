@@ -1,3 +1,4 @@
+import {portrait} from "./avatars.js";
 import {esc} from "./ui.js";
 import {project,person,projects,people,issue} from "./catalog.js";
 import {guides} from "./features.js";
@@ -22,13 +23,15 @@ export function publication(origin=process.env.PUBLIC_ORIGIN,approved=process.en
     const a=section==="people"&&person(id);
     const p=section==="projects"&&project(id);
     const image=a||p||project(g?.work||({"/journal":issue.lead,"/about":"farm","/people":"music","/map":"streets","/":"space"})[path]||"hand");
-    const src=base+"/assets/"+image.id+".webp";
+    const photo=a&&portrait(a);
+    const src=base+(a?photo||"/assets/people-preview.png":"/assets/"+image.id+".webp");
+    const alt=a&&!photo?"ImpactArc people · Research patterns":image.alt||image.name;
     const canonical=base+path;
     const title=result.title+" · ImpactArc";
     const type=a?"profile":g?"article":"website";
     const schema={"@context":"https://schema.org","@type":a?"ProfilePage":g?"Article":"WebPage",
-      name:result.title,url:canonical,description:result.description,image:src};
-    if(a)schema.mainEntity={"@type":"Person",name:a.name,url:canonical,image:src};
+      name:result.title,url:canonical,description:result.description,...(a&&!photo?{}:{image:src})};
+    if(a)schema.mainEntity={"@type":"Person",name:a.name,url:canonical,...(photo?{image:src}:{})};
     if(g)Object.assign(schema,{headline:g.title,author:{"@type":"Organization",name:"ImpactArc",url:base+"/about"}});
     return `${allowed.has(path)?'<meta name="robots" content="index,follow,max-image-preview:large">':preview}
       <link rel="canonical" href="${esc(canonical)}">
@@ -38,7 +41,7 @@ export function publication(origin=process.env.PUBLIC_ORIGIN,approved=process.en
       <meta property="og:type" content="${type}">
       <meta property="og:url" content="${esc(canonical)}">
       <meta property="og:image" content="${esc(src)}">
-      <meta property="og:image:alt" content="${esc(image.alt||image.name)}">
+      <meta property="og:image:alt" content="${esc(alt)}">
       <meta name="twitter:card" content="summary_large_image">
       <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<","\\u003c")}</script>`;
   }

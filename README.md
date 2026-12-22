@@ -21,6 +21,12 @@ Open [the local website](http://127.0.0.1:4173). The default database is `data/i
 - Review a sample join request, project submission or support inquiry. Pending requests can be withdrawn. The server stores these locally and never transfers money or forwards messages. Newsletter opt-ins are stored separately. Use test details only.
 - Visit Journal to read the issue and try a visual challenge. The challenge and a text clue lead to the project behind it.
 
+## Profiles without photos
+
+The pilot uses field patterns and initials for the directory, map and profile pages. Bylines and small previews keep just the letters and colors. Community members use their public handle. Private affiliations and contact details have no effect on artwork. The default sharing image is a branded People card, and structured data omits a missing portrait.
+
+Catalog editors can set an optional `initials` override (up to two graphemes) and an optional `photo` filename for a consented local WebP or PNG in `public/assets/`. Remove the field and the public file together when withdrawing a photo. There is no self-service upload endpoint. Edit field mappings in `src/avatars.js` and colors in `public/styles.css`.
+
 ## Weekly features, alerts and sharing
 
 Researcher of the Week and One Last Push are independently disabled by default while the community grows. Keep `RESEARCHER_OF_THE_WEEK` and `ONE_LAST_PUSH` unset. Only the exact value `1` enables a feature at server startup. The first switch also controls nominations. The second controls the sample fundraising display on both Home and the project page. Ordinary profiles, follows and project inquiries stay available. Neither switch enables payments, email delivery or indexing.

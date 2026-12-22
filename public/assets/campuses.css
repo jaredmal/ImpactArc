@@ -188,3 +188,8 @@
   ::view-transition-group(illinois-map){animation-duration:.52s;animation-timing-function:cubic-bezier(.2,.68,.25,1)}
   ::view-transition-group(root){animation-duration:.18s}
 }
+
+/* Keep letters visible when the directory previews people instead of projects. */
+.mini-prints .badge{width:clamp(26px,3.3vw,54px);border:2px solid var(--paper)}
+.mini-prints .badge+.badge{margin-left:-.32rem}
+@media(max-width:1100px){.mini-prints .badge:nth-child(3){display:none}}

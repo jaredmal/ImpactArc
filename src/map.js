@@ -1,3 +1,4 @@
+import {avatar} from "./avatars.js";
 import {resultTools} from "./alerts.js";
 import {search} from "./catalog.js";
 import {sites,site,siteTarget} from "./campuses.js";
@@ -78,7 +79,7 @@ function overview(f,state){
     return `<a href="${esc(mapUrl(f,{campus:s.id}))}" class="place ${s.pilot?"is-pilot":""}" data-place="${s.id}">
       <div><h2>${s.city} ${go}</h2>
       <p>${s.pilot?`UIUC pilot · ${total(items.length,f.tab)} · Preview`:`${s.short} · Campus guide`}</p></div>
-      ${s.pilot?`<div class="mini-prints" aria-hidden="true">${items.slice(0,3).map(p=>img(p)).join("")}</div>`:""}
+      ${s.pilot?`<div class="mini-prints" aria-hidden="true">${items.slice(0,3).map(p=>f.tab==="projects"?img(p):avatar(p)).join("")}</div>`:""}
       </a>`;
   });
   return page("Explore Illinois",`<section class="map-page">

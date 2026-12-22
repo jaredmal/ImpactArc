@@ -93,6 +93,26 @@ main,header,footer{padding-inline:var(--pad)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.5vw 1.25vw}
 .card{position:relative;min-width:0}
 .card a{display:block}
+/* People keep the same letters and palette at every size. */
+.avatar{
+  display:block;position:relative;overflow:hidden;container-type:inline-size;flex:none;
+  width:100%;aspect-ratio:1;background:#cddcff;color:#171780;--lines:#8398fa;
+}
+.avatar.sound{background:#ffd7c0;color:#701b17;--lines:#f27648}
+.avatar.orbits{background:#2025d9;color:#f6faff;--lines:#8998ff}
+.avatar.cells{background:#bbf1ef;color:#093c46;--lines:#49b9b5}
+.avatar.fields{background:#d3f59e;color:#134238;--lines:#70b548}
+.avatar.waves{background:#c0e0ff;color:#0b3189;--lines:#6596ff}
+.avatar.pages{background:#f9e6bf;color:#5b3716;--lines:#cf9446}
+.avatar.blocks{background:#f4c5e3;color:#631c51;--lines:#db7bba}
+.avatar.circuits{background:#d7cfff;color:#372376;--lines:#9c80ef}
+.avatar>svg,.avatar>img{position:absolute;inset:0;width:100%;height:100%;stroke:var(--lines);stroke-width:.95}
+.avatar>b{position:absolute;bottom:4%;left:6.6%;font:700 39.5cqw/1 DM,Arial,sans-serif;letter-spacing:-.055em}
+.badge{width:46px;border-radius:50%}
+.badge>b{inset:0;display:grid;place-items:center;font-size:39cqw;letter-spacing:-.035em}
+.identity{display:flex;align-items:center;gap:.7rem;min-width:0}
+.identity>:last-child{min-width:0}
+
 .art{aspect-ratio:1;transition:filter .2s}
 .card a:hover .art{filter:brightness(.94)}
 .card-info{padding-top:1vw}
@@ -144,7 +164,7 @@ main,header,footer{padding-inline:var(--pad)}
 .lead .muted{margin-top:1em;font-size:max(14px,.8rem)}
 .cover{height:100%;min-height:42vw;max-height:58vw}
 .byline{gap:1.5vw;font-size:1.34vw;line-height:1.35;letter-spacing:-.025em}
-.byline img{width:8vw;height:8vw;border-radius:50%}
+.byline .avatar{width:8vw;height:8vw;border-radius:50%}
 .byline strong{font-size:1.45em;letter-spacing:-.04em;text-decoration:underline;text-underline-offset:.2em}
 .lead .byline{margin-block:2.1vw}
 .actions{gap:2.3vw;flex-wrap:wrap}
@@ -286,7 +306,7 @@ footer .brand{display:flex;font-size:1.7rem}
   .lead p,.profile p{font-size:18px;line-height:1.3}
   .lead .byline{margin-block:1.15rem}
   .byline{gap:.8rem}
-  .byline img{width:62px;height:62px}
+  .byline .avatar{width:62px;height:62px}
   .actions{gap:1.35rem}
   .cover,.profile .cover{width:100%;height:auto;aspect-ratio:1.2}
   .profile .cover{aspect-ratio:1.45}

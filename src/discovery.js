@@ -1,3 +1,4 @@
+import {avatar} from "./avatars.js";
 import {frontPage,spotlight} from "./features.js";
 import {resultTools} from "./alerts.js";
 import {active,criteria,dropdown,filterPanel,route as buildRoute} from "./filters.js";
@@ -68,8 +69,8 @@ export function explore(url,state) {
     ${state.features?.spotlight&&tab==="researchers"&&!q&&!count&&!list?spotlight(state,true):""}
     ${members?"":resultTools(f,state,results.length)}
     ${results.length?`<div class="grid ${list||members?"rows":""}">${results.map((p,i)=>{
-      if(members)return `<article class="row"><div><small>Community member</small><h3>@${esc(p.handle)}</h3><p>${esc(p.about)}</p>
-        ${p.affiliations.map(a=>`<p class="muted">${esc(affiliationLabel(a))} · Self-reported</p>`).join("")}</div>${p.id===state.user?.id?"":mark(state,"member-"+p.id)}</article>`;
+      if(members)return `<article class="row"><div class="identity">${avatar(p)}<div><small>Community member</small><h3>@${esc(p.handle)}</h3><p>${esc(p.about)}</p>
+        ${p.affiliations.map(a=>`<p class="muted">${esc(affiliationLabel(a))} · Self-reported</p>`).join("")}</div></div>${p.id===state.user?.id?"":mark(state,"member-"+p.id)}</article>`;
       return tab==="projects"?card(p,state,context,i>2):personCard(p,state,context);
     }).join("")}</div>`:`<div class="empty"><h2>No matches yet.</h2><p>Try a broader phrase or remove a filter.</p>${link("/explore","Explore all projects")}</div>`}
     ${state.features?.spotlight&&tab==="researchers"?`<div class="nomination"><h3>Whose work should we feature next?</h3>${link("/nominate","Nominate a researcher")}</div>`:""}

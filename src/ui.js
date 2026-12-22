@@ -1,3 +1,4 @@
+import {avatar} from "./avatars.js";
 import {paths} from "./icons.js";
 import {site} from "./campuses.js";
 import {person,project,workBy} from "./catalog.js";
@@ -26,10 +27,10 @@ export function card(p,state,context="",lazy=false){
   ${p.role?`<div class="role-name">${p.role} · Open role</div>`:""}<p class="summary">${p.intro} ${p.role?p.role+" · "+p.time:""}</p></div></a>
   ${mark(state,p.id,"save",true)}</article>`;
 }
-export const personCard = (p,state,context="") => `<article class="card"><a href="/people/${p.id}${esc(context)}">${img(p,"art")}<div class="card-info"><small>${p.role}</small><h3>${p.name}</h3><div class="meta">${p.field} · ${workBy(p.id).length} ${workBy(p.id).length===1?"project":"projects"}</div><p class="question">${p.question}</p></div></a>${mark(state,p.id,"follow",true)}</article>`;
+export const personCard = (p,state,context="") => `<article class="card"><a href="/people/${p.id}${esc(context)}">${avatar(p,"art")}<div class="card-info"><small>${p.role}</small><h3>${p.name}</h3><div class="meta">${p.field} · ${workBy(p.id).length} ${workBy(p.id).length===1?"project":"projects"}</div><p class="question">${p.question}</p></div></a>${mark(state,p.id,"follow",true)}</article>`;
 export function byline(id){
   const a=person(id);
-  return `<a class="byline" href="/people/${a.id}">${img(a)}<span><strong>${a.name} ${go}</strong><br>${a.sites.map(id=>site(id).name).join(" · ")}</span></a>`;
+  return `<a class="byline" href="/people/${a.id}">${avatar(a)}<span><strong>${a.name} ${go}</strong><br>${a.sites.map(id=>site(id).name).join(" · ")}</span></a>`;
 }
 export const update = p => `<a class="row" href="/projects/${p.id}#updates">${img(p,"thumb",true)}<div><small>${date(p.date)}</small><h3>${p.update}</h3><p>${p.title}</p></div>${go}</a>`;
 const brand = `<a href="/" class="brand"><img src="/assets/mark.png" alt="" width="84" height="53">ImpactArc</a>`;
@@ -41,7 +42,7 @@ export function layout({title,body,section,description},metadata="",unread=0){
   <title>${esc(title)} · ImpactArc</title><meta name="description" content="${esc(description)}">
   ${metadata||'<meta name="robots" content="noindex,nofollow">'}
   <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link href="/styles.css?v=3" rel="stylesheet"><link href="/assets/campuses.css?v=1" rel="stylesheet"><link href="/assets/discovery.css" rel="stylesheet"><script defer src="/client.js?v=4"></script></head>
+  <link href="/styles.css?v=4" rel="stylesheet"><link href="/assets/campuses.css?v=2" rel="stylesheet"><link href="/assets/discovery.css" rel="stylesheet"><script defer src="/client.js?v=5"></script></head>
   <body><a href="#main" class="skip">Skip to content</a>
   <header><nav class="top">${brand}
   <div class="links" id="navigation">${nav}<a class="mobile" href="/share">Submit a project ${go}</a></div>

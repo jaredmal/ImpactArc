@@ -1,7 +1,8 @@
+import {avatar} from "./avatars.js";
 import {alertList} from "./alerts.js";
 import {sites,site,roles,followedSite,siteTarget,affiliationLabel} from "./campuses.js";
 import {project,person,projects} from "./catalog.js";
-import {esc,icon,go,img,card,page,link,mark,update} from "./ui.js";
+import {esc,icon,go,card,page,link,mark,update} from "./ui.js";
 
 export function requestPage(kind,target,url){
   const request=kind==="campus",nominate=kind==="nominate";
@@ -44,7 +45,7 @@ function account(state,login,selected){
     ${selected?`<p>Add ${selected.city} to your profile after signing in.</p>`:""}
     <p>Connect your saved projects, follows and requests across devices. This browser’s activity will be added to the account.</p>
     ${link((login?"/library?view=account":"/library?view=account&login=1")+suffix,login?"Create an account":"Already registered? Sign in")}</div>${authForm(login,selected)}</div>`;
-  return `${selected?affiliations(state,selected):""}<div class="form-page"><div><h2>@${esc(user.handle)}</h2>
+  return `${selected?affiliations(state,selected):""}<div class="form-page"><div><h2 class="identity">${avatar(user)}<span>@${esc(user.handle)}</span></h2>
     <p>Choose whether other visitors can find and follow you. People shows your username, introduction and any campus tags you make public.</p>
     <form data-action="logout"><button class="link">Sign out</button><p role="status"></p></form></div>
     <form data-action="profile"><label class="check"><input type="checkbox" name="listed" ${user.listed?"checked":""}>List my community profile publicly</label>
@@ -88,7 +89,7 @@ function following(state){
       const p=project(id)||person(id);
       const m=state.members.find(member=>id==="member-"+member.id);
       if(!p&&!m)return "";
-      return `<div class="row">${p?`<a href="/${p.name?"people":"projects"}/${p.id}">${esc(p.title||p.name)}</a>`:`<div>@${esc(m.handle)}<p>${esc(m.about)}</p></div>`}${mark(state,id)}</div>`;
+      return `<div class="row">${p?`<a class="identity" href="/${p.name?"people":"projects"}/${p.id}">${p.name?avatar(p):""}${esc(p.title||p.name)}</a>`:`<div class="identity">${avatar(m)}<div>@${esc(m.handle)}<p>${esc(m.about)}</p></div></div>`}${mark(state,id)}</div>`;
     }).join("")}</section>`;
 }
 

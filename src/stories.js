@@ -1,3 +1,4 @@
+import {avatar} from "./avatars.js";
 import {peerIntro,campaign,guideList} from "./features.js";
 import {issue,campus,project,workBy,person} from "./catalog.js";
 import {esc,icon,go,img,page,link,mark,byline,date,share} from "./ui.js";
@@ -43,7 +44,7 @@ export function story(p,url,state) {
 export function profile(a,url,state){
   const work=workBy(a.id);
   return page(a.name,`<section class="split profile">
-    ${img(a,"cover")}<div class="lead">${url.searchParams.get("from")?.startsWith("/map")?back(url,true):""}<small>${a.role} &nbsp; / &nbsp; UIUC</small><h1>${a.name}</h1>
+    ${avatar(a,"cover")}<div class="lead">${url.searchParams.get("from")?.startsWith("/map")?back(url,true):""}<small>${a.role} &nbsp; / &nbsp; UIUC</small><h1>${a.name}</h1>
     <p>${a.field}<br>${campus}</p><blockquote>“${a.question.replace(a.accent,`<em>${a.accent}</em>`)}”</blockquote>
     <div class="actions">${mark(state,a.id)} ${share("/people/"+a.id,a.name)}<span class="muted">Illustrative profile</span></div></div></section>
     <section class="band"><h2>Selected projects</h2><div class="pair">${work.map(p=>selected(p,a)).join("")}</div></section>

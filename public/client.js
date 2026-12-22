@@ -1,5 +1,10 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
+// Failed or withdrawn local portraits reveal the original initials underneath.
+for(const photo of $$(".avatar > img")){
+  photo.addEventListener("error",()=>photo.remove(),{once:true});
+  if(photo.complete&&!photo.naturalWidth)photo.remove();
+}
 const menu = $("#menu");
 function toggle(button,panel){
   const open=button.getAttribute("aria-expanded")!=="true";
