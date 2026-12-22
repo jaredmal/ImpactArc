@@ -21,7 +21,7 @@ try{
     assert.equal(response.status(),200);
     await p.evaluate(()=>document.fonts.ready);
   };
-  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus","/nominate","/guides/hidden-stars","/guides/getting-started","/library?view=alerts","/explore?q=remote+astronomy+research",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
+  const checks=["/","/explore?q=Clean+water","/projects/water?from=%2Fexplore%3Fq%3DClean%2Bwater","/people/maya","/journal","/explore","/people","/library","/about","/share","/support/impactarc","/join/history","/explore?view=list","/library?view=account","/map","/map?campus=uiuc","/map?campus=peoria","/map?campus=uiuc&group=department","/request-campus","/guides/hidden-stars","/guides/getting-started","/library?view=alerts","/explore?q=remote+astronomy+research",...projects.map(p=>"/projects/"+p.id),...people.map(a=>"/people/"+a.id)];
   for(const width of [1488,390,320,768,1024,1366]){
     await p.setViewportSize({width,height:width===1488?1058:844});
     for(const [i,path] of checks.entries()){
@@ -37,6 +37,13 @@ try{
       }
     }
   }
+  await open("/");
+  assert.equal(await p.locator(".spotlight,.campaign").count(),0);
+  await open("/people");
+  assert.equal(await p.locator(".spotlight,.nomination").count(),0);
+  await open("/projects/farm");
+  assert.equal(await p.locator(".campaign").count(),0);
+  assert.equal(await p.locator('a[href="/support/farm"]').count(),1);
   await open("/?feature=music");
   const initial=await p.locator(".caption h2").textContent();
   await p.click("#next");

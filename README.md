@@ -23,6 +23,8 @@ Open [the local website](http://127.0.0.1:4173). The default database is `data/i
 
 ## Weekly features, alerts and sharing
 
+Researcher of the Week and One Last Push are independently disabled by default while the community grows. Keep `RESEARCHER_OF_THE_WEEK` and `ONE_LAST_PUSH` unset. Only the exact value `1` enables a feature at server startup. The first switch also controls nominations. The second controls the sample fundraising display on both Home and the project page. Ordinary profiles, follows and project inquiries stay available. Neither switch enables payments, email delivery or indexing.
+
 - The preview keeps the opening gallery intact. The researcher feature changes each Monday at 00:00 UTC. Edit the curated pairings in `src/features.js`. Features and nominations are illustrative, and nominations go to the existing local review inbox.
 - Gaining traction compares distinct signed-up accounts with current project saves or follows added in each of two rolling seven-day windows. It needs at least ten in the earlier period and growth in the latest. Removing a mark removes its contribution. Pre-migration marks without timestamps are excluded. No individual activity is published. This is a preview heuristic, not a measure of research quality.
 - The soil campaign is a labeled example with no payment destination. Replace or remove it before publishing any page featuring it. Verify campaign status, totals, beneficiary, timestamps and approved links with the Foundation first.

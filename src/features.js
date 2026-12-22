@@ -61,8 +61,8 @@ export function campaign(p,home=false){
 }
 
 
-export function selections(current,featured=weekly(),popular=[]){
-  const used=new Set([current.id,featured.work,example.id,issue.challenge.id]);
+export function selections(current,featured,popular=[],campaignId){
+  const used=new Set([current.id,featured?.work,campaignId,issue.challenge.id]);
   const take=(items,n)=>items.filter(p=>!used.has(p.id)).slice(0,n).map(p=>{used.add(p.id);return p;});
   const interest=take(popular.map(project).filter(Boolean),2);
   const roles=take(projects.filter(p=>p.role),3);
@@ -70,12 +70,13 @@ export function selections(current,featured=weekly(),popular=[]){
   return {interest,roles,notes};
 }
 export function frontPage(state,current){
-  const {interest,roles,notes}=selections(current,weekly(),state.popular);
-  return `${spotlight(state)}
+  const {spotlight:showResearcher,lastPush}=state.features||{};
+  const {interest,roles,notes}=selections(current,showResearcher?weekly():null,state.popular,lastPush?example.id:null);
+  return `${showResearcher?spotlight(state):""}
     <section class="band"><small>University of Illinois Urbana-Champaign</small>
       <div class="heading"><h2>Open roles</h2>${link("/explore?open=1","See all roles")}</div>
       <div class="grid">${roles.map(p=>card(p,state,"",true)).join("")}</div></section>
-    <section class="band">${campaign(project(example.id),true)}</section>
+    ${lastPush?`<section class="band">${campaign(project(example.id),true)}</section>`:""}
     ${interest.length?`<section class="band"><small>More members saved or followed these projects in the past seven days than in the previous seven</small><h2>Gaining traction</h2>${interest.map(update).join("")}</section>`:""}
     <section class="band"><div class="heading"><h2>From the field</h2>${link("/people","Meet the teams")}</div>${notes.map(update).join("")}</section>`;
 }

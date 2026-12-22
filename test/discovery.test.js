@@ -110,7 +110,7 @@ test("weekly spotlights rotate and role picks, previews and updates use distinct
     const s=weekly(Date.UTC(2026,11,21+7*i));
     ids.add(s.id);
     assert.ok(people.find(p=>p.id===s.id));
-    const {roles,notes,interest}=selections(project("water"),s,["hand","music"]);
+    const {roles,notes,interest}=selections(project("water"),s,["hand","music"],"farm");
     const picks=[...roles,...notes,...interest].map(p=>p.id);
     assert.equal(picks.length,new Set(picks).size);
     for(const id of [s.work,"farm","water",issue.challenge.id])assert.ok(!picks.includes(id));
@@ -148,4 +148,35 @@ test("search previews, nominations, attribution and metadata respect release bou
   for(const path of ["/library","/nominate","/explore?q=private","/map?q=private","/support/impactarc"]){
     assert.doesNotMatch(await get(path),/og:image|rel="canonical"/);
   }
+});
+
+test("weekly features default to off and can launch independently",async t=>{
+  for(const env of [{},{RESEARCHER_OF_THE_WEEK:"1"},{ONE_LAST_PUSH:"1"},
+    {RESEARCHER_OF_THE_WEEK:"1",ONE_LAST_PUSH:"1"},{RESEARCHER_OF_THE_WEEK:"false",ONE_LAST_PUSH:"0"}]){
+    const spotlight=env.RESEARCHER_OF_THE_WEEK==="1", push=env.ONE_LAST_PUSH==="1";
+    const server=makeServer(":memory:",env).listen(0,"127.0.0.1");
+    t.after(()=>server.close());
+    await once(server,"listening");
+    const get=(path,opts)=>fetch("http://127.0.0.1:"+server.address().port+path,opts);
+    const home=await (await get("/?spotlight=1&lastPush=1")).text();
+    assert.equal(home.includes("Researcher of the week"),spotlight);
+    assert.equal(home.includes("One last push"),push);
+    assert.match(home,/Open roles/);
+    for(const path of ["/people","/explore?tab=researchers"]){
+      const html=await (await get(path)).text();
+      assert.equal(html.includes("Featured researcher"),spotlight);
+      assert.equal(html.includes('href="/nominate"'),spotlight);
+      assert.match(html,/Dr. Elena Vargas/);
+    }
+    const farm=await (await get("/projects/farm")).text();
+    assert.equal(farm.includes("Campaign example"),push);
+    assert.equal(farm.includes("<progress"),push);
+    assert.match(farm,/Ask about project support/);
+    assert.equal((await get("/nominate")).status,spotlight?200:404);
+    const request=await get("/action",{method:"POST",headers:{"content-type":"application/json","x-impactarc":"1"},
+      body:JSON.stringify({kind:" nominate ",title:"Example",email:"test@example.org",message:"Field guide"})});
+    assert.equal(request.status,spotlight?200:404);
+  }
+  const picks=selections(project("water"),null,["farm","music"]);
+  assert.deepEqual(picks.interest.map(p=>p.id),["farm","music"]);
 });

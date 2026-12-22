@@ -65,14 +65,14 @@ export function explore(url,state) {
     ${["grid","list"].map(view=>`<a aria-label="${view} view" aria-pressed="${view==="list"?list:!list}" role="button" href="${esc(route({view}))}">${icon(view==="grid"?"LayoutGrid":"List")}</a>`).join("")}<a href="${esc(buildRoute("/map",f))}" aria-label="Map view">${icon("Map")} Map</a></div>`}</div>
     ${members?"":filters}</form>
     ${members?"":active({...f,subject:[site(f.campus)?.short,f.subject].filter(Boolean).join(" · ")},reset)}
-    ${tab==="researchers"&&!q&&!count&&!list?spotlight(state,true):""}
+    ${state.features?.spotlight&&tab==="researchers"&&!q&&!count&&!list?spotlight(state,true):""}
     ${members?"":resultTools(f,state,results.length)}
     ${results.length?`<div class="grid ${list||members?"rows":""}">${results.map((p,i)=>{
       if(members)return `<article class="row"><div><small>Community member</small><h3>@${esc(p.handle)}</h3><p>${esc(p.about)}</p>
         ${p.affiliations.map(a=>`<p class="muted">${esc(affiliationLabel(a))} · Self-reported</p>`).join("")}</div>${p.id===state.user?.id?"":mark(state,"member-"+p.id)}</article>`;
       return tab==="projects"?card(p,state,context,i>2):personCard(p,state,context);
     }).join("")}</div>`:`<div class="empty"><h2>No matches yet.</h2><p>Try a broader phrase or remove a filter.</p>${link("/explore","Explore all projects")}</div>`}
-    ${tab==="researchers"?`<div class="nomination"><h3>Whose work should we feature next?</h3>${link("/nominate","Nominate a researcher")}</div>`:""}
+    ${state.features?.spotlight&&tab==="researchers"?`<div class="nomination"><h3>Whose work should we feature next?</h3>${link("/nominate","Nominate a researcher")}</div>`:""}
     <p class="muted">${members?"Community profiles are self-described and unverified.":"UIUC pilot preview · Illustrative projects and profiles"}</p>
     </section>`,tab==="projects"?"Explore":"People",tab==="projects"?"Explore university research by subject, campus and open roles.":"Discover the students and researchers behind Illinois projects.");
 }

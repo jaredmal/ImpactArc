@@ -24,7 +24,7 @@ function render(url,state) {
   if(path==="/journal")return journal();
   if(path==="/about")return about();
   if(path==="/library")return library(url,state);
-  if(path==="/nominate")return requestPage("nominate","");
+  if(path==="/nominate" && state.features.spotlight)return requestPage("nominate","");
   if(path==="/share")return requestPage("share","");
   if(path!=="/"+section+"/"+id)return;
   if(section==="guides"){
@@ -37,7 +37,12 @@ function render(url,state) {
   if(section==="support"&&(project(id)||id==="impactarc"))return requestPage(section,id);
 }
 
-export function makeServer(file) {
+export function makeServer(file,env=process.env) {
+  // Server-only switches. Unset and unrecognized values leave both features off.
+  const features={
+    spotlight:env.RESEARCHER_OF_THE_WEEK==="1",
+    lastPush:env.ONE_LAST_PUSH==="1"
+  };
   const seo=publication();
   const store=openStore(file);
   const rates=new Map();
@@ -66,6 +71,8 @@ export function makeServer(file) {
         }
         const fields=JSON.parse(raw);
         if(!fields || typeof fields!=="object" || Object.values(fields).some(v=>typeof v!=="string"))throw new Invalid("Invalid form.");
+        if(fields.kind?.trim()==="nominate" && !features.spotlight)
+          return json(404,{error:"Nominations are currently closed."});
         const auth=["login","register"].includes(fields.kind);
         const ip=req.socket.remoteAddress+":"+auth;
         rates.set(ip,(rates.get(ip)||0)+1);
@@ -85,6 +92,7 @@ export function makeServer(file) {
       if(url.pathname==="/robots.txt")return send(200,seo.robots);
       if(url.pathname==="/sitemap.xml")return send(200,seo.sitemap,"application/xml; charset=utf-8");
       const state=store.state(key);
+      state.features=features;
       if(url.pathname==="/")state.popular=store.rising();
       const result=render(url,state);
       send(result?200:404,layout(result||page("Not found",`<section class="empty"><h1>Page not found.</h1>${link("/explore","Explore projects")}</section>`),seo.metadata(url,result),state.matches.length),"text/html; charset=utf-8");

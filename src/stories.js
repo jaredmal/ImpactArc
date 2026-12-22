@@ -36,7 +36,7 @@ export function story(p,url,state) {
     ${p.role?`<div class="reading"><small>Open role · ${p.time} · ${p.mode} · UIUC</small><h3>${p.role}</h3><p>${p.task}</p>${link("/join/"+p.id,"Ask to join")}</div>`:
     "<p>This team has no current openings. Follow the project for future updates.</p>"}</section>
     <section id="updates" class="band reading"><small>Team update · ${date(p.date)}</small><h2>${p.update}</h2><p>${p.note}</p>${mark(state,p.id)}</section>
-    <section id="support" class="band reading"><h2>Support this project</h2><p>${p.need} would help the team take the next step.</p>${campaign(p)||link("/support/"+p.id,"Ask about project support")}</section>
+    <section id="support" class="band reading"><h2>Support this project</h2><p>${p.need} would help the team take the next step.</p>${(state.features?.lastPush&&campaign(p))||link("/support/"+p.id,"Ask about project support")}</section>
     <section class="band"><small>Another question</small><div class="heading"><h2>${related.question}</h2></div>${selected(related)}</section></article>`,"Explore",p.intro);
 }
 
